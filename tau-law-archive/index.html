@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韜(τ)定律研究檔案 · 八輪深度研究</title>
+<meta name="description" content="華為韜(τ)定律、麒麟 9050 Pro 與中國半導體供應鏈的八輪深度研究，2026-09-10 至 2026-11-27。">
+<style>
+:root{
+  --bg:#141416; --surface:#1c1c1f; --surface2:#232327; --surface3:#28282d;
+  --text:#e8e6e1; --text2:#a8a5a0; --text3:#75726e;
+  --line:#2f2f34; --line2:#3d3d44;
+  --red:#e24b4a; --red-bg:#2a1516; --red-line:#7a2725;
+  --amber:#ef9f27; --amber-bg:#2a1f0d; --amber-line:#7a5410;
+  --teal:#1d9e75; --teal-bg:#0f2820; --teal-line:#1a5a43;
+  --blue:#378add; --blue-bg:#12202f; --blue-line:#1c4a75;
+  --purple:#7f77dd; --purple-bg:#1c1a30; --purple-line:#3d3878;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px; line-height:1.78; letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:960px; margin:0 auto; padding:64px 28px 96px;}
+
+/* ── header ── */
+header{border-bottom:1px solid var(--line); padding-bottom:40px; margin-bottom:8px;}
+.eyebrow{font-size:11.5px; letter-spacing:.2em; color:var(--text3); text-transform:uppercase; margin-bottom:18px;}
+h1{font-size:34px; font-weight:600; line-height:1.32; margin:0 0 18px; letter-spacing:-.015em;}
+h1 .tau{color:var(--blue);}
+.sub{color:var(--text2); font-size:15px; margin:0 0 28px; max-width:62ch;}
+.meta{display:flex; flex-wrap:wrap; gap:28px; font-size:12.5px; color:var(--text3);}
+.meta b{display:block; color:var(--text); font-size:17px; font-weight:600; letter-spacing:0; margin-top:2px;}
+
+/* ── sections ── */
+section{margin-top:64px;}
+.sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:24px;}
+.sec-num{font-size:11px; letter-spacing:.18em; color:var(--text3); font-variant-numeric:tabular-nums; padding-top:4px;}
+h2{font-size:21px; font-weight:600; margin:0; letter-spacing:-.005em;}
+.sec-note{color:var(--text3); font-size:13px; margin:-14px 0 22px 38px;}
+
+/* ── verdict ── */
+.verdicts{display:grid; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+.v{background:var(--surface); padding:22px 26px; display:grid; grid-template-columns:26px 1fr; gap:16px;}
+.v .vn{font-size:12px; color:var(--text3); font-variant-numeric:tabular-nums; padding-top:3px;}
+.v p{margin:0; font-size:14.5px; line-height:1.72; color:var(--text2);}
+.v p strong{color:#fff; font-weight:600;}
+.v p .tail{display:block; margin-top:6px; color:var(--text3); font-size:13px;}
+
+/* ── report cards ── */
+.cards{display:grid; gap:12px;}
+.card{
+  display:block; text-decoration:none; color:inherit;
+  background:var(--surface); border:1px solid var(--line); border-radius:10px;
+  padding:20px 24px; transition:border-color .18s, background .18s, transform .18s;
+}
+.card:hover{border-color:var(--line2); background:var(--surface2); transform:translateX(2px);}
+.card .top{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:7px;}
+.card .idx{font-size:12px; font-variant-numeric:tabular-nums; color:var(--text3); letter-spacing:.08em;}
+.card .date{font-size:11.5px; color:var(--text3); font-variant-numeric:tabular-nums;}
+.card .t{font-size:15.5px; font-weight:600; color:var(--text); flex:1 1 auto;}
+.card .d{font-size:13.5px; color:var(--text2); margin:0;}
+.tag{font-size:10.5px; letter-spacing:.08em; padding:2px 7px; border-radius:4px; border:1px solid; white-space:nowrap;}
+.tag.main{color:var(--blue); border-color:var(--blue-line); background:var(--blue-bg);}
+.tag.core{color:var(--teal); border-color:var(--teal-line); background:var(--teal-bg);}
+.card.star{border-color:var(--teal-line);}
+.card.star:hover{border-color:var(--teal);}
+
+/* ── gates ── */
+.gates{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--surface);}
+.gate{display:grid; grid-template-columns:150px 96px 1fr; gap:16px; padding:16px 22px; border-top:1px solid var(--line); align-items:start;}
+.gate:first-child{border-top:none;}
+.gate .gn{font-size:13.5px; font-weight:600; color:var(--text);}
+.gate .gn span{display:block; font-weight:400; font-size:11.5px; color:var(--text3); margin-top:2px;}
+.st{font-size:11.5px; padding:3px 9px; border-radius:4px; border:1px solid; text-align:center; white-space:nowrap; font-weight:600;}
+.st.up{color:var(--teal); border-color:var(--teal-line); background:var(--teal-bg);}
+.st.mid{color:var(--amber); border-color:var(--amber-line); background:var(--amber-bg);}
+.st.down{color:var(--red); border-color:var(--red-line); background:var(--red-bg);}
+.gate .gd{font-size:13px; color:var(--text2); line-height:1.65;}
+.gate .gd b{color:var(--text); font-weight:600;}
+
+.callout{margin-top:18px; background:var(--surface); border-left:3px solid var(--purple); border-radius:0 8px 8px 0; padding:16px 22px; font-size:13.5px; color:var(--text2);}
+.callout b{color:var(--text);}
+
+/* ── read paths ── */
+.paths{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px;}
+.path{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px 20px;}
+.path .pt{font-size:11px; letter-spacing:.14em; color:var(--text3); text-transform:uppercase; margin-bottom:8px;}
+.path .pn{font-size:14.5px; font-weight:600; margin-bottom:6px;}
+.path .pd{font-size:12.5px; color:var(--text2); line-height:1.65; margin:0;}
+.path a{color:var(--blue); text-decoration:none;}
+
+/* ── footer ── */
+footer{margin-top:72px; padding-top:28px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text3); line-height:1.75;}
+footer a{color:var(--text2); text-decoration:none; border-bottom:1px solid var(--line2);}
+footer a:hover{color:var(--text);}
+footer p{margin:0 0 10px;}
+
+@media (max-width:640px){
+  .wrap{padding:44px 18px 72px;}
+  h1{font-size:26px;}
+  .gate{grid-template-columns:1fr auto; gap:10px;}
+  .gate .gd{grid-column:1/-1;}
+  .meta{gap:18px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Research Archive · 八輪反覆查證</div>
+  <h1>華為「韜<span class="tau">(τ)</span>定律」與麒麟芯片</h1>
+  <p class="sub">
+    一份從 2026 年 9 月追到 11 月的技術與產業研究檔案。不問「有沒有希望」，
+    只問「哪個數字能信、哪道閘門開了、什麼時候能被證偽」。
+  </p>
+  <div class="meta">
+    <div>研究區間<b>09.10 → 11.27</b></div>
+    <div>完整報告<b>8 份</b></div>
+    <div>可驗證閘門<b>5 道</b></div>
+    <div>自我修正<b>十餘次</b></div>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>三句話結論</h2></div>
+  <div class="verdicts">
+    <div class="v">
+      <div class="vn">一</div>
+      <p><strong>物理問題已經結案，工具問題剛開了一條縫。</strong>
+      散熱質疑在 9 月被三件事同時回應：論文公布機理與失敗案例、第三方切片機切開量產晶片、論文數據與實物逐項吻合。11 月 24 日，華為與行芯科技公布「韜 EDA」，宣稱完成行業首次國產 EDA 工具串鏈。
+      <span class="tail">瓶頸座標：物理 → 工程 → 工具 → 資本 → 成本，五段位移。</span></p>
+    </div>
+    <div class="v">
+      <div class="vn">二</div>
+      <p><strong>它證明的是「路徑可行」，不是「性能領先」。</strong>
+      GB7 多核 8159，約為 Apple A20 Pro 的 71%；單核 1813，約 45%；而矽片面積是對手的 2.5 倍。用面積與封裝成本，換取在不先進的製程上繼續參賽的資格。
+      <span class="tail">能效贏，峰值不贏——這是換了考場，不是輸了比賽。</span></p>
+    </div>
+    <div class="v">
+      <div class="vn">三</div>
+      <p><strong>技術能走通，不等於商業能算得過來。</strong>
+      2027 年 HBM4 合約價預計從 $2.05/Gb 漲到 $3–5.5/Gb，手機存儲佔 BOM 升到 30% 以上，而中芯產能利用率已達 97.3%——沒有擴產餘地。
+      <span class="tail">省在晶圓上的錢，正在被存儲與封裝收回。（推導）</span></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>八份報告</h2></div>
+  <p class="sec-note">不是八篇文章，是一條逐步收窄的證據鏈。</p>
+  <div class="cards">
+
+    <a class="card star" href="reports/01-tau-law-and-kirin-9050-pro.html">
+      <div class="top"><span class="idx">01</span><span class="date">2026-09-10</span><span class="t">韜(τ)定律與麒麟 9050 Pro 深度研究</span><span class="tag main">主報告</span></div>
+      <p class="d">把「定律」拆成公式、把發布會數字放回跨品牌擂台，並列出六位質疑者的原話與七項未解難題。</p>
+    </a>
+
+    <a class="card" href="reports/02-jensen-huang-and-packaging-cost.html">
+      <div class="top"><span class="idx">02</span><span class="date">2026-09-11</span><span class="t">黃仁勳的評價，與封裝成本佔比</span></div>
+      <p class="d">同一句「台積電已有十年」，與同一個「30–50%」，各自有多少是真的——答案取決於口徑怎麼畫。</p>
+    </a>
+
+    <a class="card" href="reports/03-overflow-orders-and-domestic-demand.html">
+      <div class="top"><span class="idx">03</span><span class="date">2026-09-11</span><span class="t">外溢訂單的真實流向，與內需托底的天花板</span></div>
+      <p class="d">台積電外溢訂單的主力承接方其實不是大陸廠商；而內需卡不住，被卡的是「用內需換產能」這一步。</p>
+    </a>
+
+    <a class="card star" href="reports/04-five-gates-checklist.html">
+      <div class="top"><span class="idx">04</span><span class="date">2026-09-11</span><span class="t">五道閘門的可驗證指標清單</span><span class="tag core">接手先讀</span></div>
+      <p class="d">每道閘門給出現狀快照、可追蹤觀測點、可證偽的「開了／沒開」判別式與時間表。</p>
+    </a>
+
+    <a class="card" href="reports/05-tau-law-year-one.html">
+      <div class="top"><span class="idx">05</span><span class="date">2026-10-12</span><span class="t">落地元年：從論文到矽片的一個月</span></div>
+      <p class="d">第三方切片機切開量產晶片，與論文逐項對上——這是本專案第一個可證偽的硬體驗證。</p>
+    </a>
+
+    <a class="card" href="reports/06-tau-law-second-landing.html">
+      <div class="top"><span class="idx">06</span><span class="date">2026-10-31</span><span class="t">第二次落地：從一顆芯片到一張網</span></div>
+      <p class="d">華為六年來首次系統交底並自承五項短板；韜定律跨出芯片進入基站設計。</p>
+    </a>
+
+    <a class="card" href="reports/07-tau-law-capitalization.html">
+      <div class="top"><span class="idx">07</span><span class="date">2026-11-11</span><span class="t">資本化時刻：當「定律」開始進入財報</span></div>
+      <p class="d">三維 EDA 第一次變成併購標的；同一顆芯片出現兩套相差三倍的數字；瓶頸的第四段是「錢」。</p>
+    </a>
+
+    <a class="card star" href="reports/08-tau-law-eda-and-the-bill.html">
+      <div class="top"><span class="idx">08</span><span class="date">2026-11-27</span><span class="t">EDA 通了，賬單也來了</span><span class="tag main">最新</span></div>
+      <p class="d">三個預約答案同時到貨：韜 EDA 串鏈、麒麟 2027 就緒、中芯滿載 97.3%。但 HBM4 漲 100%，讓「划不划算」第一次蓋過「能不能」。</p>
+    </a>
+
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>五道閘門 · 截至 11 月 27 日</h2></div>
+  <p class="sec-note">任何一條相關新聞出現，都可以歸位到這張表。</p>
+  <div class="gates">
+    <div class="gate">
+      <div class="gn">混合鍵合設備<span>Gate 01</span></div>
+      <div><span class="st up">前進 ↑</span></div>
+      <div class="gd">W2W 已產業化；拓荊 25 億收購尚積 <b>11/12 過會</b>、證監會已同意註冊，整線成形。但 <b>D2W／C2W</b> 才是 AI 芯片入口，仍落後 2–3 年。</div>
+    </div>
+    <div class="gate">
+      <div class="gn">ABF 膜與載板<span>Gate 02</span></div>
+      <div><span class="st down">惡化 ↓</span></div>
+      <div class="gd">味之素全球 &gt;95%，第三廠 <b>2032</b> 才投產；缺口曲線 2027 年 21%、2028 年 42%。存儲漲價進一步推高載板成本。</div>
+    </div>
+    <div class="gate">
+      <div class="gn">玻璃基板<span>Gate 03</span></div>
+      <div><span class="st mid">卡住 →</span></div>
+      <div class="gd">下游已產出 24 層載板並通過客戶信賴性測試，但 <b>國產原片只穩定支撐 5 層</b>，載板門檻是 7 層起。</div>
+    </div>
+    <div class="gate">
+      <div class="gn">國產 HBM<span>Gate 04</span></div>
+      <div><span class="st up">雙線 ↑</span></div>
+      <div class="gd">長鑫良率仍 <b>20–30%</b>；<b>華為另闢定制 HBM</b>——4,096 DQ（HBM4 標準兩倍）、5 層 W2W 混合鍵合，已進 ISSCC 2027 議程。</div>
+    </div>
+    <div class="gate">
+      <div class="gn">三維 EDA<span>Gate 05</span></div>
+      <div><span class="st up">開縫 ↑↑</span></div>
+      <div class="gd">韜 EDA 串鏈成功（GloryEX＋GloryBolt＋多工具拉通），行業首次。但 <b>尚無第三方復現</b>，也未有非華為客戶公開證實。</div>
+    </div>
+  </div>
+  <div class="callout">
+    <b>這五道是串聯，不是並聯。</b>所以正確的問法不是「哪一道會開」，而是「<b>哪一道最後開</b>」——上限由最慢的閥門決定。
+    <br><br>11 月新增一個結構性變化：<b>閘門四與閘門一合流了。</b>華為的定制 HBM 用 5 層 W2W 混合鍵合，記憶體的閘門現在要靠設備的閘門來開。（推導）
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>從哪裡開始讀</h2></div>
+  <div class="paths">
+    <div class="path">
+      <div class="pt">Path A · 十分鐘</div>
+      <div class="pn">只要結論</div>
+      <p class="pd">讀 <a href="reports/01-tau-law-and-kirin-9050-pro.html">01 主報告</a> 的摘要與爭議全景，再跳到 <a href="reports/08-tau-law-eda-and-the-bill.html">08</a> 看最新。</p>
+    </div>
+    <div class="path">
+      <div class="pt">Path B · 一小時</div>
+      <div class="pn">要判別能力</div>
+      <p class="pd"><a href="reports/04-five-gates-checklist.html">04 閘門清單</a> 是核心——讀完你能自己判斷一條新聞值不值得興奮。</p>
+    </div>
+    <div class="path">
+      <div class="pt">Path C · 要接手</div>
+      <div class="pn">完整脈絡</div>
+      <p class="pd">讀 <a href="docs/HANDOFF.md">HANDOFF.md</a> 與 <a href="docs/SOURCES.md">SOURCES.md</a>，含修正紀錄、來源分級與下一步。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><b>邊界說明</b>　本檔案為技術與產業研究，不構成投資建議。所有廠商自報的功耗、密度與性能提升數字均未經第三方獨立驗證；唯一經第三方硬體驗證的是 2026 年 10 月的切片分析與跑分實測。</p>
+  <p><b>資料截止</b>　2026-11-27。此後事件未納入，接續研究請先讀 <a href="docs/HANDOFF.md">交接說明書</a>。</p>
+  <p><b>授權</b>　內容 CC BY 4.0，頁面模板 MIT。</p>
+</footer>
+
+</div>
+</body>
+</html>

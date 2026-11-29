@@ -12,6 +12,18 @@
 
 三份報告互為參照：01 處理**材料端**，02 處理**設計端**（在製程受限下改以架構換性能），03 處理**製造端**（面板產能如何跨界進入封裝）。三者共同指向同一個結構性變化：後摩爾時代的競爭維度，正從「光刻節點」移向「互連密度、材料純度與系統級時延」。
 
+### 延伸檔案：韜定律八輪追蹤（HTML 報告庫）
+
+`02` 的長篇追蹤版，放在 [`tau-law-archive/`](tau-law-archive/)。
+
+2026-09-10 → 11-27 共八輪獨立查證，八份單檔 HTML 報告（無外部依賴，可離線開）。與上面三份 `.md` 的分工是：`.md` 是可引用的結論稿，`tau-law-archive/` 是可追責的**過程檔**——它保留了每輪推翻自己的紀錄、被判死的假數據、以及五道閘門的判別線。
+
+- 入口：[`tau-law-archive/index.html`](tau-law-archive/index.html)（一頁式導覽）
+- 接手前必讀：[`tau-law-archive/docs/HANDOFF.md`](tau-law-archive/docs/HANDOFF.md)（16 條自我修正、不可引用清單、9 個待驗證觀察點）
+- 來源分級：[`tau-law-archive/docs/SOURCES.md`](tau-law-archive/docs/SOURCES.md)
+
+GitHub Pages 開啟後可直接瀏覽：`https://vilys.github.io/new3101/tau-law-archive/`
+
 ## 研究方法與證據分級
 
 本檔案庫刻意保留三類「不漂亮但重要」的資訊：來源之間的**數字矛盾**、廠商宣告與第三方驗證的**落差**、以及不同企業所處**階段差異**。

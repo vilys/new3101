@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三道閘門的可驗證指標清單（含隱藏第四道）</title>
+<style>
+:root{
+  --bg:#141416; --surface:#1c1c1f; --surface2:#232327;
+  --text:#e8e6e1; --text2:#a8a5a0; --text3:#75726e;
+  --line:#2f2f34; --line2:#3d3d44;
+  --red:#e24b4a; --red-bg:#2a1516; --red-line:#7a2725;
+  --amber:#ef9f27; --amber-bg:#2a1f0d; --amber-line:#7a5410;
+  --teal:#1d9e75; --teal-bg:#0f2820; --teal-line:#1a5a43;
+  --blue:#378add; --blue-bg:#12202f; --blue-line:#1c4a75;
+  --purple:#7f77dd; --purple-bg:#1c1a30; --purple-line:#3d3878;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px; line-height:1.75; letter-spacing:.01em;
+}
+.wrap{max-width:900px; margin:0 auto; padding:56px 28px 96px;}
+header{border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:40px;}
+.eyebrow{font-size:12px; letter-spacing:.16em; color:var(--text3); text-transform:uppercase; margin-bottom:14px;}
+h1{font-size:29px; font-weight:600; line-height:1.35; margin:0 0 16px; letter-spacing:-.01em;}
+.sub{color:var(--text2); font-size:14px; margin:0;}
+h2{font-size:20px; font-weight:600; margin:56px 0 20px; padding-top:28px; border-top:1px solid var(--line); letter-spacing:-.005em;}
+h2:first-of-type{border-top:none; padding-top:0;}
+h3{font-size:16px; font-weight:600; margin:32px 0 12px; color:var(--text);}
+h4{font-size:14px; font-weight:600; margin:22px 0 8px; color:var(--text2);}
+p{margin:0 0 15px;}
+ul,ol{margin:0 0 16px; padding-left:22px;}
+li{margin-bottom:8px;}
+strong{font-weight:600; color:#fff;}
+em{color:var(--text2); font-style:normal;}
+code{background:var(--surface2); padding:2px 6px; border-radius:4px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; color:#d9d5cd;}
+a{color:var(--blue); text-decoration:none;}
+
+.callout{
+  background:var(--surface); border-left:3px solid var(--line2);
+  border-radius:0 8px 8px 0; padding:18px 22px; margin:24px 0;
+}
+.callout.red{border-left-color:var(--red); background:var(--red-bg);}
+.callout.amber{border-left-color:var(--amber); background:var(--amber-bg);}
+.callout.teal{border-left-color:var(--teal); background:var(--teal-bg);}
+.callout.blue{border-left-color:var(--blue); background:var(--blue-bg);}
+.callout.purple{border-left-color:var(--purple); background:var(--purple-bg);}
+.callout p:last-child{margin-bottom:0;}
+.callout .ct{font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; opacity:.75;}
+
+.gate{
+  background:var(--surface); border:1px solid var(--line2); border-radius:12px;
+  padding:0; margin:30px 0; overflow:hidden;
+}
+.gate .gh{padding:20px 26px 18px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;}
+.gate .gh .gt{font-size:17px; font-weight:600;}
+.gate .gh .gn{font-size:12px; color:var(--text3); letter-spacing:.1em; text-transform:uppercase; margin-bottom:4px;}
+.gate .gb{padding:22px 26px;}
+.gate .gb > *:last-child{margin-bottom:0;}
+
+.status{display:inline-block; font-size:12px; padding:4px 12px; border-radius:20px; font-weight:600; letter-spacing:.04em; white-space:nowrap;}
+.s-half{background:var(--amber-bg); color:#fac775; border:1px solid var(--amber-line);}
+.s-closed{background:var(--red-bg); color:#f09595; border:1px solid var(--red-line);}
+.s-open{background:var(--teal-bg); color:#5dcaa5; border:1px solid var(--teal-line);}
+
+table{width:100%; border-collapse:collapse; margin:20px 0; font-size:13.5px;}
+th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{color:var(--text2); font-weight:600; font-size:12px; letter-spacing:.04em; text-transform:uppercase; background:var(--surface2);}
+tr:last-child td{border-bottom:none;}
+td.num{font-variant-numeric:tabular-nums; white-space:nowrap;}
+
+.tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; font-weight:500; letter-spacing:.03em; white-space:nowrap;}
+.t-verified{background:var(--teal-bg); color:#5dcaa5; border:1px solid var(--teal-line);}
+.t-official{background:var(--blue-bg); color:#85b7eb; border:1px solid var(--blue-line);}
+.t-indirect{background:var(--amber-bg); color:#fac775; border:1px solid var(--amber-line);}
+.t-infer{background:var(--purple-bg); color:#afa9ec; border:1px solid var(--purple-line);}
+.t-refuted{background:var(--red-bg); color:#f09595; border:1px solid var(--red-line);}
+
+.disc{
+  display:grid; grid-template-columns:1fr 1fr; gap:0;
+  border:1px solid var(--line2); border-radius:9px; overflow:hidden; margin:20px 0;
+}
+.disc > div{padding:15px 18px;}
+.disc .yes{background:var(--teal-bg); border-right:1px solid var(--teal-line);}
+.disc .no{background:var(--red-bg);}
+.disc .dh{font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; font-weight:600;}
+.disc .yes .dh{color:#5dcaa5;}
+.disc .no .dh{color:#f09595;}
+.disc ul{margin:0; padding-left:18px; font-size:13.5px;}
+.disc li{margin-bottom:6px;}
+
+.formula{
+  background:var(--surface2); border:1px dashed var(--line2); border-radius:8px;
+  padding:14px 18px; margin:18px 0; font-size:14px;
+}
+.formula .fl{font-size:11.5px; color:var(--text3); letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px;}
+
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:22px 0;}
+.card{background:var(--surface2); border:1px solid var(--line); border-radius:9px; padding:15px 17px;}
+.card .k{font-size:12px; color:var(--text3); margin-bottom:6px;}
+.card .v{font-size:21px; font-weight:600; line-height:1.2; font-variant-numeric:tabular-nums;}
+.card .n{font-size:12px; color:var(--text2); margin-top:6px; line-height:1.5;}
+
+.tl{list-style:none; padding:0; margin:20px 0; border-left:2px solid var(--line2); padding-left:0;}
+.tl li{position:relative; padding:0 0 16px 22px; margin:0; font-size:13.5px;}
+.tl li:before{content:""; position:absolute; left:-6px; top:8px; width:10px; height:10px; border-radius:50%; background:var(--line2); border:2px solid var(--bg);}
+.tl li.done:before{background:var(--teal);}
+.tl li.now:before{background:var(--amber);}
+.tl li.future:before{background:var(--text3);}
+.tl .tlk{font-weight:600; color:#fff; margin-right:8px; font-variant-numeric:tabular-nums;}
+
+footer{margin-top:64px; padding-top:26px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text3);}
+footer p{margin-bottom:8px;}
+footer li{margin-bottom:5px; font-size:12.5px;}
+.legend{display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px;}
+.src{font-size:12px; color:var(--text3); margin-top:-8px;}
+.checks{list-style:none; padding:0;}
+.checks li{padding-left:26px; position:relative; margin-bottom:10px; font-size:14px;}
+.checks li:before{content:"☐"; position:absolute; left:0; top:0; color:var(--text3); font-size:15px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">深挖報告 III · 可驗證指標清單</div>
+  <h1>三道閘門的可驗證指標清單<br>——以及一道被漏掉的第四道</h1>
+  <p class="sub">承接 2026-09-11 的「陪跑機會」與「外溢／內需」分析。上一輪的結論是：<em>陪跑能否升格為並跑，取決於三道閘門；而三道閘門都可觀測。</em>這份報告把「可觀測」落實成清單——每道閘門給出觀測點、判別標準、時間表與來源。以後任何一條相關新聞出來，你都能立刻歸位到表上。</p>
+</header>
+
+<div class="callout blue">
+  <div class="ct">這張表怎麼用</div>
+  <p>看新聞時，只做一件事：<strong>先問「它動的是哪一道閘門」，再問「它是『送樣』還是『量產』」。</strong></p>
+  <p>這條產業鏈上，<em>「送樣／驗證／試產／定點／量產／放量」是六個完全不同的階段</em>，而媒體標題最常把它們混為一談。第二道閘門（ABF 膜）尤其容易——一家公司「完成頭部封測廠驗證」，和「拿到大批量訂單」，中間可能隔著兩年。</p>
+  <p>所以下面每道閘門都配一個<strong>「開了／沒開」判別式</strong>。判別式的標準是<strong>可證偽</strong>：如果某個條件成立，你就能說這道閘門開了；如果它一直不成立，你就該承認它沒開。</p>
+</div>
+
+<h2>先講結論：四道閘門的現況總覽</h2>
+
+<div class="callout teal">
+  <div class="ct">最重要的一句話</div>
+  <p><strong>這一輪查證，推翻了我上一輪的一個判斷。</strong>我上一輪說「混合鍵合設備：本土尚未實現量產機台出貨」。<strong>這句話對 W2W 已經不成立</strong>——拓荊科技的 W2W 混合鍵合設備（Dione 300）已實現首台產業化應用、獲得重複訂單、並有收入轉化。<span class="tag t-verified">已印證</span></p>
+  <p>但對 <strong>D2W／C2W（芯片對晶圓）仍成立</strong>：那是難度更高的路線，目前仍在客戶端驗證，落後國際龍頭 2–3 年。<span class="tag t-verified">已印證</span></p>
+  <p>所以第一道閘門的正確描述是——<strong>「半開」：門縫開在 W2W，D2W 仍鎖著。</strong>而 AI 芯片要的，恰恰是 D2W。</p>
+</div>
+
+<table>
+  <thead>
+    <tr><th>閘門</th><th>現況</th><th>關鍵指標現值</th><th>判別線</th><th>時限</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>一｜混合鍵合設備</strong></td>
+      <td><span class="status s-half">半開</span></td>
+      <td class="num">國產化率 &lt;5%<br>W2W 已量產／D2W 驗證中</td>
+      <td>D2W 取得<strong>量產訂單</strong></td>
+      <td>2026 關鍵進展<br>2027 量產突破</td>
+    </tr>
+    <tr>
+      <td><strong>二｜ABF 膜與載板</strong></td>
+      <td><span class="status s-closed">未開</span></td>
+      <td class="num">國產良率 85%<br>味之素 99%</td>
+      <td>良率 <strong>&gt;90%</strong> 且 HBM 型號認證</td>
+      <td><strong>未來 18 個月</strong></td>
+    </tr>
+    <tr>
+      <td><strong>三｜玻璃基板</strong></td>
+      <td><span class="status s-closed">未開</span></td>
+      <td class="num">8 層內 70–85%<br>12 層以上差 10–15pp</td>
+      <td>高層數良率 85%+ 且<strong>量產定點</strong></td>
+      <td>2030 分勝負</td>
+    </tr>
+    <tr>
+      <td><strong>四｜國產 HBM</strong><br><em>（隱藏閘門）</em></td>
+      <td><span class="status s-closed">剛上跑道</span></td>
+      <td class="num">國產化率 &lt;1%<br>長鑫良率 35–50%</td>
+      <td>良率穩定 <strong>&gt;60%</strong> 並進主流供應鏈</td>
+      <td>2027–2028 拐點</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout purple">
+  <div class="ct">為什麼是「四道」而不是「三道」</div>
+  <p>上一輪我只列了三道。這一輪查證時發現，<strong>國產 HBM 是四道裡最硬的一道，而且它是前三道的「共同下游客戶」</strong>——HBM 的製造本身就是 TSV 刻蝕＋混合鍵合＋多層堆疊＋先進封裝，它同時消耗閘門一的設備、閘門二的載板、閘門三的基板。</p>
+  <p>換句話說：<strong>HBM 不是第四條腿，它是這條鏈的匯流口。</strong>如果 HBM 起不來，前面三道閘門即使都開了，也少了一個最大的出海口。</p>
+</div>
+
+<h2>閘門一｜混合鍵合設備——門縫開在 W2W，D2W 仍鎖著</h2>
+
+<div class="gate">
+  <div class="gh">
+    <div>
+      <div class="gn">Gate 01 · Hybrid Bonding Equipment</div>
+      <div class="gt">混合鍵合設備</div>
+    </div>
+    <span class="status s-half">半開</span>
+  </div>
+  <div class="gb">
+
+    <h3>現狀快照</h3>
+    <p>這是上一輪三道閘門裡<strong>唯一已經實質推進的一道</strong>。但推進的位置很關鍵——它在 W2W（晶圓對晶圓），不在 D2W（芯片對晶圓）。</p>
+
+    <table>
+      <thead><tr><th>廠商</th><th>產品</th><th>最新進度</th><th>證據</th></tr></thead>
+      <tbody>
+        <tr><td>拓荊科技</td><td>W2W 混合鍵合 Dione 300</td><td><strong>首台產業化應用、獲重複訂單、有收入轉化</strong>；鍵合精度 0.1μm</td><td><span class="tag t-verified">已印證</span></td></tr>
+        <tr><td>拓荊科技</td><td>D2W／C2W 混合鍵合</td><td>仍在客戶端驗證；落後國際龍頭 <strong>2–3 年</strong></td><td><span class="tag t-verified">已印證</span></td></tr>
+        <tr><td>華海清科</td><td>先進封裝 CMP／減薄</td><td>已批量交付大生產線；12 吋超精密減薄機出機</td><td><span class="tag t-verified">已印證</span></td></tr>
+        <tr><td>中微公司</td><td>TSV 深矽刻蝕</td><td>12 吋 3D 芯片 TSV 驗證成功；60:1 深寬比突破</td><td><span class="tag t-verified">已印證</span></td></tr>
+        <tr><td>芯源微</td><td>塗膠顯影／臨時鍵合</td><td>後道塗膠顯影批量供貨台積電、長電、華天；臨時鍵合機驗證中</td><td><span class="tag t-verified">已印證</span></td></tr>
+        <tr><td>上海微電子</td><td>封裝用步進式投影光刻機</td><td>國內首台用於 2.5D/3D 先進封裝者<strong>已交付客戶</strong></td><td><span class="tag t-indirect">間接</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>五個觀測點</h3>
+    <ol>
+      <li><strong>D2W／C2W 的階段標籤。</strong>關鍵字搜「拓荊 D2W」「Pleione 300」「C2W 混合鍵合」。<em>「客戶端驗證中」→「通過驗證」→「取得訂單」→「量產交付」，每一跳都是新聞。</em></li>
+      <li><strong>混合鍵合業務的收入體量。</strong>2025 年為 <strong>1.36 億元</strong>（佔營收 2.1%，+41.9%）；券商預期 2026 年 <strong>5–8 億元</strong>（+200% 以上）、2027 年 <strong>10–12 億元</strong>。收入曲線比技術公告更難造假。 <span class="tag t-verified">已印證</span></li>
+      <li><strong>鍵合精度與間距。</strong>W2W 目前 0.1μm；要適配 HBM4/HBM5 需推進到<strong>亞 0.1μm</strong>。圍繞「1μm → 720nm → 480nm 鍵合間距」的路線圖有無兌現。</li>
+      <li><strong>國產化率。</strong>混合鍵合設備國內整體<strong>不足 5%</strong>；全球由 <strong>EVG（W2W 強項）、SUSS（D2W 強項）、東京電子</strong>三家主導，合計 &gt;90%。 <span class="tag t-verified">已印證</span></li>
+      <li><strong>第二、第三家量產玩家。</strong>目前第一梯隊只有拓荊（量產）與華海清科（臨時／永久鍵合布局）；青禾晶元已交付雙模式設備，芯源微、邁為在驗證。若出現第二家量產出貨，是產業成熟信號。</li>
+    </ol>
+
+    <div class="formula">
+      <div class="fl">判別式</div>
+      <p><strong>開了</strong>：D2W／C2W 取得<strong>量產訂單</strong>（非送樣、非驗證），且混合鍵合收入連續兩年 &gt;2 倍增長，國產化率越過 15%。</p>
+      <p><strong>沒開</strong>：D2W 停留在「驗證中」超過 18 個月；或出貨場景始終是 3D NAND、CIS 等成熟領域，而 AI 芯片／HBM 場景遲遲不落地。</p>
+    </div>
+
+    <div class="callout amber">
+      <div class="ct">要注意的陷阱</div>
+      <p>「拓荊國內市佔率約 90%」這個數字<strong>很容易被誤讀</strong>——它說的是「國產份額裡的 90%」，不是「整個市場的 90%」。放回全球語境，國產整體仍不足 5%。<strong>分母不同，結論相反。</strong>這又是本專案的高頻病：口徑。</p>
+    </div>
+
+  </div>
+</div>
+
+<h2>閘門二｜ABF 膜與載板——替補已經上場，但還沒進球</h2>
+
+<div class="gate">
+  <div class="gh">
+    <div>
+      <div class="gn">Gate 02 · ABF Film &amp; Substrate</div>
+      <div class="gt">ABF 膜與封裝載板</div>
+    </div>
+    <span class="status s-closed">未開</span>
+  </div>
+  <div class="gb">
+
+    <h3>現狀快照</h3>
+    <p>這道閘門的形勢在 2026 年 8 月<strong>發生了質變</strong>：味之素以產能不足為由，通知削減中國大陸市場約 <strong>30%</strong> 供貨、漲價約三成、交期拉長至半年以上，並把產能優先傾斜 AI 高階客戶。<span class="tag t-indirect">間接</span>（味之素未公開確認，但多家調研機構指向同一趨勢）</p>
+    <p>這一刀把「國產替代」從<em>可選路徑</em>變成了<em>剛性需求</em>。但剛性需求不等於能力到位——<strong>大陸 ABF 膜整體自給率至今不足 5%，味之素一家佔全球高端 &gt;95%。</strong></p>
+
+    <h4>國產玩家的真實底牌</h4>
+    <table>
+      <thead><tr><th>企業</th><th>路線</th><th>良率</th><th>進度</th><th>天花板</th></tr></thead>
+      <tbody>
+        <tr><td>華正新材</td><td>CBF（改性環氧＋矽微粉）</td><td class="num"><strong>&gt;85%</strong></td><td>通過興森、深南驗證；向長電、華為昇騰小批量供貨；昇騰份額 2026H1 約 20% → H2 目標 30%</td><td>HBM 超高階型號仍在攻關</td></tr>
+        <tr><td>蓮花控股／紐菲斯</td><td>NBF</td><td class="num">9 層及以下約 92%</td><td>已向多家載板／封測廠批量供貨；中試線 100 萬㎡，規劃 200 萬㎡/年</td><td>超高階／HBM 能力不足；主體仍虧損</td></tr>
+        <tr><td>宏昌電子</td><td>GBF（與中國台灣晶化科技合作）</td><td class="num">—</td><td>完成頭部封測廠驗證、小批量試產；規劃 2026Q4 規模放量；納入昇騰備選</td><td>尚無公開大規模出貨數據</td></tr>
+        <tr><td>生益科技</td><td>類 ABF ／ SIF 膠膜</td><td class="num">—</td><td>已獲先進封裝客戶認可並取得批量訂單</td><td>定位算力芯片「備選材料」</td></tr>
+        <tr><td>興森科技<em>（載板端）</em></td><td>FC-BGA</td><td class="num">—</td><td>投資超 38 億元；小批量生產；<strong>18 層載板通過華為昇騰認證</strong></td><td>項目仍虧損，靠 BT 載板對沖</td></tr>
+        <tr><td>深南電路<em>（載板端）</em></td><td>FC-BGA</td><td class="num">—</td><td>22 層及以下批量量產；2025 封裝基板收入 41.48 億元，+30.8%</td><td>24 層以上仍在研發推進</td></tr>
+      </tbody>
+    </table>
+
+    <h3>五個觀測點</h3>
+    <ol>
+      <li><strong>良率曲線。</strong>華正目前 &gt;85%，味之素 &gt;99%。<em>業界共識：未來 18 個月內能否提升至 90% 以上，直接決定國產材料的盈利能力與成本競爭力。</em> <span class="tag t-verified">已印證</span></li>
+      <li><strong>層數與階數。</strong>國產目前在 9–18 層區間；HBM 配套與 20 層以上 FC-BGA 是分水嶺。看「興森 24 層以上何時量產」「華正 HBM 型號何時通過認證」。</li>
+      <li><strong>客戶階段標籤。</strong>「小批量供貨」到「大批量訂單」是兩個世界。特別看<strong>華為昇騰供應鏈份額</strong>——華正 CBF 在昇騰的份額已從 20% 往上走，這是最直接的需求牽引指標。<span class="tag t-indirect">間接</span></li>
+      <li><strong>味之素的供給曲線。</strong>味之素第三座工廠預計 <strong>2032 年</strong>才竣工 → <strong>未來約 6 年全球 ABF 膜供給都處於緊平衡</strong>。這是國產的時間窗口有多寬的度量。 <span class="tag t-verified">已印證</span></li>
+      <li><strong>缺口率。</strong>高盛口徑：ABF 載板供需缺口 2026H2 <strong>10%</strong>、2027 <strong>21%</strong>、2028 <strong>42%</strong>。缺口擴大＝替代緊迫性上升，但也意味著漲價會讓下游成本承壓。 <span class="tag t-verified">已印證</span></li>
+    </ol>
+
+    <div class="formula">
+      <div class="fl">判別式</div>
+      <p><strong>開了</strong>：國產 ABF 等效膜良率穩定 &gt;90%，且<strong>HBM 超高階型號通過頭部客戶認證並批量導入</strong>；或華為昇騰供應鏈中國產 ABF 份額 &gt;50%。</p>
+      <p><strong>沒開</strong>：良率長期停在 85% 附近；HBM 型號永遠處於「攻關中」；國產份額只在非 AI 場景（消費電子、光模塊）提升，而 AI 芯片仍全數依賴進口膜。</p>
+    </div>
+
+    <div class="callout red">
+      <div class="ct">這道閘門的時限最短</div>
+      <p>三道閘門裡，這道是<strong>唯一有明確倒數計時</strong>的：<strong>約 18 個月</strong>。原因有兩層——一是味之素減供的壓力即刻生效；二是高盛預計 2028 年缺口擴大到 42%，若到那時國產良率仍未過 90%，下游就只剩「接受漲價」與「接受斷供」兩個選項。</p>
+      <p>所以判斷這道閘門，<strong>不要看技術公告，看財報裡的「封裝基板／膜材收入與毛利率」</strong>。興森 ABF 業務至今虧損、深南封裝基板毛利率一度被壓到 15%——這些數字比任何「通過驗證」的公告都誠實。</p>
+    </div>
+
+  </div>
+</div>
+
+<h2>閘門三｜玻璃基板——瓶頸已經換了位置</h2>
+
+<div class="gate">
+  <div class="gh">
+    <div>
+      <div class="gn">Gate 03 · Glass Substrate</div>
+      <div class="gt">玻璃基板（CoPoS）</div>
+    </div>
+    <span class="status s-closed">未開</span>
+  </div>
+  <div class="gb">
+
+    <h3>現狀快照</h3>
+    <p>這道閘門最有意思的地方在於：<strong>中國在「打孔」上已經並跑，但真正的瓶頸悄悄換了位置。</strong></p>
+    <p>沃格光電的 TGV 做到孔徑 3μm、深寬比 150:1，是國際頂尖水準；京東方 2026 上半年板級玻璃基封裝載板試驗線全自動化通線，已開發出 20 層（9-2-9 結構）樣品，通過 1000 次溫度循環與多項可靠性測試。<span class="tag t-verified">已印證</span></p>
+
+    <div class="callout amber">
+      <div class="ct">這一輪最關鍵的發現：瓶頸轉移</div>
+      <p>DNP（日本）公開表示，玻璃基板當前<strong>最大瓶頸「並非打孔工藝」，而是多層布線壓合之後的基板翹曲控制</strong>——當布線層數超過 16 層，基板平面度偏差需要控制在 <strong>15μm 以內</strong>，才能滿足高端封裝設備的貼片精度要求。<span class="tag t-verified">已印證</span></p>
+      <p>這意味著：<strong>「TGV 打孔突破」的新聞，已經不是這道閘門的關鍵新聞了。</strong>真正該盯的新聞是「高層數翹曲控制」與「多層 RDL 良率」。</p>
+    </div>
+
+    <h4>全球對手的真實進度（這決定了「時限」）</h4>
+    <table>
+      <thead><tr><th>玩家</th><th>路線／產品</th><th>進度</th></tr></thead>
+      <tbody>
+        <tr><td>英特爾</td><td>玻璃芯載板</td><td><strong>已商用</strong>：首款搭載玻璃芯載板的 Xeon 6+「Clearwater Forest」；良率突破 <strong>95%</strong></td></tr>
+        <tr><td>台積電</td><td>CoPoS（310×310mm）</td><td>2026 設備材料驗證期 → 2027 試產 → <strong>2028H2 量產</strong>；集成玻璃核心完整工藝目標 <strong>2030 後</strong></td></tr>
+        <tr><td>DNP</td><td>玻璃中介層</td><td><strong>2028 財年</strong>量產；可靠性測試週期 12–24 個月</td></tr>
+        <tr><td>三星電機</td><td>玻璃芯（與住友化學合資）</td><td>量產節點<strong>多次延後</strong>：2025/12 → 2026/3 → 2027H2 → 2028 以後</td></tr>
+        <tr><td>康寧</td><td>GlassBridge 白皮書</td><td>800×800mm 原片平整度 ≤12μm，加工後成品翹曲 &lt;22μm；已向全球開放標準</td></tr>
+      </tbody>
+    </table>
+
+    <h4>中國玩家的位置</h4>
+    <table>
+      <thead><tr><th>企業</th><th>能力</th><th>良率／產能</th></tr></thead>
+      <tbody>
+        <tr><td>沃格光電（通格微）</td><td>國內唯一打通「薄化 → TGV 打孔 → 填銅 → 多層 RDL」全製程；孔徑 3μm、深寬比 150:1</td><td>年產 10 萬㎡；月產能 1 萬片（510×515mm）；<strong>8 層以內良率 70–85%</strong></td></tr>
+        <tr><td>京東方</td><td>大板級玻璃基載板；20 層（9-2-9）樣品；全流程工藝拉通</td><td>試驗線月產能 <strong>1000 片</strong>（2026H1 全自動通線）</td></tr>
+        <tr><td>藍思科技</td><td>TGV 高深寬比打孔、大尺寸翹曲控制；與英特爾簽合作備忘錄</td><td>3 萬㎡ 專用廠房 2026 年底投產</td></tr>
+        <tr><td>凱盛科技</td><td>主攻上游特種玻璃原片</td><td><strong>樣品尚處早期驗證</strong>，距穩定中試仍有距離；基板加工後道積累偏少</td></tr>
+      </tbody>
+    </table>
+    <p class="src">關鍵差距數字：沃格 <strong>12 層以上高層數產品良率仍存在 10–15 個百分點差距</strong>（對比 DNP 中試水準）。</p>
+
+    <h3>五個觀測點</h3>
+    <ol>
+      <li><strong>高層數良率。</strong>8 層以內 70–85% 已成事實；真正的分水嶺在 <strong>12 層以上</strong>（目前差 10–15pp）與 20 層以上（京東方仍為樣品）。</li>
+      <li><strong>翹曲控制指標。</strong>盯「平面度／翹曲值」的具體數字——&gt;16 層需 ≤15μm。這是新的技術門檻，也是新的可證偽指標。</li>
+      <li><strong>客戶階段：送樣 vs 定點。</strong>「樣品送樣驗證」與「取得量產定點」之間隔著可靠性測試（12–24 個月）與設計定型。沃格董事長自陳：<em>半導體芯片端產品設計尚未完全定型，仍需等待產業成熟。</em><span class="tag t-verified">已印證</span></li>
+      <li><strong>上游玻璃原片自主。</strong>康寧、肖特、AGC 合計約 68%。注意一個雙面訊號：京東方與康寧簽三年<strong>獨家</strong>戰略合作——它既「鎖定了供給」，也意味著「被鎖定」。<span class="tag t-indirect">間接</span></li>
+      <li><strong>商業化路徑的優先級。</strong>沃格明確表示<b>優先切光模塊（NPO，預計 2027 年底量產），CPO 真正規模化要到 2029–2030</b>，AI 芯片大規模投資預計 2028 年才轉向。這給出了一條比「AI 芯片」更早兌現的現金流路線，但也說明 AI 芯片場景還早。</li>
+    </ol>
+
+    <div class="formula">
+      <div class="fl">判別式</div>
+      <p><strong>開了</strong>：<strong>12 層以上</strong>高層數良率進入 85%+ 區間，且取得 AI 芯片或頭部封測廠的<strong>量產定點</strong>（非送樣）；或京東方試驗線升格為量產線（產能從 1000 片/月躍升一個量級）。</p>
+      <p><strong>沒開</strong>：京東方仍停留在「試驗線 1000 片/月」；沃格收入主體仍是光模塊與 Mini/Micro LED，而非 AI 芯片封裝；高層數翹曲指標沒有公開改善。</p>
+    </div>
+
+    <div class="callout blue">
+      <div class="ct">時間維度：這是四道裡最慢的一道</div>
+      <p>不要用 2026 的節奏判斷這道閘門。台積電自己把「集成玻璃核心的完整工藝量產」定在 <strong>2030 年之後</strong>，英特爾雖已商用但走的是自家封裝體系。這是一場<strong>2030 年才分勝負</strong>的長跑，中國目前在「單層／少層數」並跑，「高層數／大尺寸」仍在追。</p>
+    </div>
+
+  </div>
+</div>
+
+<h2>閘門四（隱藏）｜國產 HBM——四道裡最硬的一道</h2>
+
+<div class="gate">
+  <div class="gh">
+    <div>
+      <div class="gn">Gate 04 · Domestic HBM (Hidden)</div>
+      <div class="gt">國產高頻寬記憶體</div>
+    </div>
+    <span class="status s-closed">剛上跑道</span>
+  </div>
+  <div class="gb">
+
+    <h3>為什麼它被漏掉了，卻又最關鍵</h3>
+    <p>上一輪的三道閘門，全部聚焦在「封裝」。但查證時浮出一個事實：<strong>AI 算力的瓶頸，正在從「造得出 GPU」上移到「供得上 HBM」。</strong>SK 海力士一家佔 HBM 約 70%，三星、美光合計通吃其餘；HBM4 九成產能已被鎖定。</p>
+    <p>而 HBM 的製造鏈是：<strong>DRAM Die → TSV 矽通孔 → 微凸點／銅柱鍵合 → 多層堆疊 → 整合進 Base Die → 共同封裝</strong>。注意——<em>這條鏈同時消耗閘門一的混合鍵合設備、閘門二的載板、閘門三的基板。</em></p>
+    <p><strong>所以 HBM 是前三道閘門的匯流口。前三道即使全開，如果 HBM 起不來，國產算力芯片仍然缺一塊最貴的拼圖。</strong></p>
+
+    <h3>現狀快照</h3>
+    <div class="grid2">
+      <div class="card">
+        <div class="k">國產 HBM 整體化率</div>
+        <div class="v">&lt;1%</div>
+        <div class="n">截至 2026 年公開資訊</div>
+      </div>
+      <div class="card">
+        <div class="k">長鑫 HBM 良率</div>
+        <div class="v">35–50%</div>
+        <div class="n">對比 SK 海力士約 70–85%</div>
+      </div>
+      <div class="card">
+        <div class="k">長鑫 HBM3 試產</div>
+        <div class="v">2026 底<br>–2027 初</div>
+        <div class="n">小批量試產；上海配套封測廠</div>
+      </div>
+      <div class="card">
+        <div class="k">2027 月產能目標</div>
+        <div class="v">5 萬片</div>
+        <div class="n">約當三星＋SK 屆時總產能 20–25%</div>
+      </div>
+    </div>
+
+    <h4>梯隊現況</h4>
+    <table>
+      <thead><tr><th>梯隊</th><th>企業</th><th>進度</th></tr></thead>
+      <tbody>
+        <tr><td>第一梯隊</td><td>長鑫科技</td><td>國內唯一 HBM2 量產、HBM3 推進至送樣試產；切入 8 層堆疊、17nm 級 DRAM Die；TSV 與鍵合委託 OSAT</td></tr>
+        <tr><td>第二梯隊</td><td>長江存儲</td><td>具備 TSV／混合鍵合／2.5D 轉接板量產能力；<strong>未披露 HBM 出貨指標</strong>；路線圖指向 2027 年推混合鍵合 HBM3、2028 大規模量產</td></tr>
+        <tr><td>第三梯隊</td><td>遠見智存、芯方舟</td><td>發布／流片階段，尚無批量出貨或頭部客戶驗證的公開資訊</td></tr>
+        <tr><td>封測端</td><td>長電科技<em>等</em></td><td>有報導稱長電為國內唯一實現 HBM3E 量產者<span class="tag t-indirect">間接</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout amber">
+      <div class="ct">一條需要你自行複核的傳聞</div>
+      <p>有財經自媒體稱「<strong>華為昇騰 950PR 已搭載 128GB 國產 HBM 實現量產</strong>」。這條若成立，將是國產 HBM「從 0 到 1」的標誌性事件。</p>
+      <p>但<strong>目前僅見於財富號級來源，未見雙方公告</strong>，且與「長鑫 HBM 良率僅 35–50%、2026 底才小批量試產」的公開敘事存在張力。<span class="tag t-indirect">間接</span> → 我標為<strong>待核</strong>，建議當作「值得追蹤的線索」，而不要當作「已成立的事實」。<em>若為真，量產規模可能極小（工程批次／限定機型）。</em></p>
+    </div>
+
+    <h3>五個觀測點</h3>
+    <ol>
+      <li><strong>長鑫 HBM3 良率。</strong>35–50% → 需穩定 <strong>&gt;60%</strong> 才能進入「有限規模商用」。良率爬坡斜率是唯一無法粉飾的指標。</li>
+      <li><strong>「乘法鏈」是否改善。</strong>可出貨成品率 ＝（DRAM Die 良率）^堆疊層數 × TSV 良率 × 鍵合良率 × 測試篩選良率。無 EUV 導致 Die 面積大 1.2–1.4 倍，缺陷密度懲罰更重——這是結構性約束。</li>
+      <li><strong>出貨量與客戶。</strong>2027 年 5 萬片/月是目標；關鍵是<strong>是否進入國內主流 AI 伺服器供應鏈</strong>（而非僅配套單一機型）。</li>
+      <li><strong>國產化率的爬升曲線。</strong>公開預期：&lt;1% → 2027–2028 年 5–10% → 2028–2030 年 12–15%。每一步都有對應的年份。</li>
+      <li><strong>與算力芯片的閉環。</strong>真正的拐點取決於「算力芯片 ＋ 高頻寬存儲 ＋ 先進封裝」三者能否形成<strong>正向循環</strong>——這也是為什麼這道閘門要與前三道一起看。</li>
+    </ol>
+
+    <div class="formula">
+      <div class="fl">判別式</div>
+      <p><strong>開了</strong>：長鑫 HBM3 良率穩定 &gt;60%，並進入國內主流 AI 伺服器供應鏈（非僅單機型配套）；國產化率越過 5%。</p>
+      <p><strong>沒開</strong>：到 2028 年仍停留在「樣品／送樣／試產」；良率無法突破 60%；或 HBM 收入從未在財報中單獨披露（資訊不透明本身即為訊號）。</p>
+    </div>
+
+    <div class="callout red">
+      <div class="ct">一句必須說的重話</div>
+      <p>Counterpoint 分析師的判斷值得原樣引用：<em>「至少 2030 年前，中國廠商很難在高端 DRAM 和 HBM 追上韓國巨頭。」</em><span class="tag t-verified">已印證</span></p>
+      <p>這道閘門的意義不在於「追上」，而在於<strong>「有沒有一條不受斷供威脅的存力底線」</strong>。它決定的是生死，不是名次。</p>
+    </div>
+
+  </div>
+</div>
+
+<h2>一頁式清單｜可以直接拿去對照新聞</h2>
+
+<div class="callout blue">
+  <div class="ct">使用方法</div>
+  <p>看到任何一條相關新聞，先問兩個問題：<strong>① 它動的是哪一道閘門？② 它是「送樣／驗證／試產／定點／量產／放量」的哪一階段？</strong>然後在下面對應的格子打勾或劃掉。</p>
+</div>
+
+<h3>閘門一｜混合鍵合設備</h3>
+<ul class="checks">
+  <li>D2W／C2W 由「客戶端驗證」轉為「<strong>量產訂單</strong>」</li>
+  <li>混合鍵合業務收入：1.36 億（2025）→ 5–8 億（2026）→ 10–12 億（2027）</li>
+  <li>鍵合精度推進至亞 0.1μm（適配 HBM4/HBM5）</li>
+  <li>國內混合鍵合設備國產化率：&lt;5% → <strong>越過 15%</strong></li>
+  <li>出現第二家國產量產出貨廠商</li>
+</ul>
+
+<h3>閘門二｜ABF 膜與載板</h3>
+<ul class="checks">
+  <li>國產等效膜良率：85% → <strong>&gt;90%</strong></li>
+  <li>HBM 超高階型號通過頭部客戶認證並批量導入</li>
+  <li>華為昇騰供應鏈中國產 ABF 份額 &gt;50%（現約 20–30%）</li>
+  <li>載板層數：18 層 → 24 層以上量產</li>
+  <li>財報面：ABF／封裝基板業務轉正或毛利率回升</li>
+</ul>
+
+<h3>閘門三｜玻璃基板</h3>
+<ul class="checks">
+  <li>12 層以上高層數良率：現差 10–15pp → <strong>進入 85%+</strong></li>
+  <li>翹曲控制：&gt;16 層平面度 ≤15μm 獲公開驗證</li>
+  <li>取得 AI 芯片／頭部封測廠的<strong>量產定點</strong>（非送樣）</li>
+  <li>京東方試驗線升格量產線（產能躍升一個量級）</li>
+  <li>上游封裝級玻璃原片出現國產量產突破</li>
+</ul>
+
+<h3>閘門四｜國產 HBM</h3>
+<ul class="checks">
+  <li>長鑫 HBM3 良率穩定 <strong>&gt;60%</strong></li>
+  <li>進入國內主流 AI 伺服器供應鏈（非單一機型配套）</li>
+  <li>國產化率：&lt;1% → 5%（2027–2028）→ 12–15%（2028–2030）</li>
+  <li>財報中出現 HBM 收入或出貨量的單獨披露</li>
+  <li>「算力芯片＋HBM＋先進封裝」形成正向循環的公開證據</li>
+</ul>
+
+<h2>三條橫貫四道閘門的判讀原則</h2>
+
+<div class="callout purple">
+  <div class="ct">原則一：六階段標籤不可混用</div>
+  <p><strong>送樣 → 驗證 → 試產 → 定點 → 量產 → 放量。</strong>這條鏈上最常見的誤導，就是把「送樣」寫成「突破」、把「驗證通過」寫成「量產」、把「小批量供貨」寫成「放量」。</p>
+  <p>本質區別只有一個：<strong>技術公告講的是「能不能」，財報收入講的是「有沒有」。</strong>只信前者會高估，只信後者會錯過轉折點——兩者要一起看，而且以<strong>財報滯後於技術公告約 2–4 個季度</strong>為常態。</p>
+</div>
+
+<div class="callout purple">
+  <div class="ct">原則二：口徑陷阱（本專案第四次出現）</div>
+  <p>「佔比 21／36／63%」「玻璃原片算不算封裝」「國產化率 31% 還是 65%」——現在再加上第四例：<strong>「拓荊混合鍵合國內市佔 90%」</strong>。它說的是國產份額裡的 90%，全球語境下國產整體仍不足 5%。</p>
+  <p><strong>遇到任何比率，先問三件事：分子是什麼、分母是什麼、來源是誰。</strong></p>
+</div>
+
+<div class="callout purple">
+  <div class="ct">原則三：閘門是串聯的，不是並聯的</div>
+  <p>四道閘門不是四條可以分散風險的路，而是<strong>一條鏈上的四個閥門</strong>。HBM 同時消耗前三道的產出；混合鍵合設備服務 HBM 的堆疊；ABF 載板與玻璃基板都是它的載體。</p>
+  <p>所以正確的問法不是「哪一道會開」，而是<strong>「哪一道最後開」</strong>——因為鏈條的上限由最慢的那個閥門決定。</p>
+</div>
+
+<h2>證據分級說明</h2>
+<div class="legend">
+  <span class="tag t-verified">已印證</span>
+  <span class="tag t-official">官方口徑</span>
+  <span class="tag t-indirect">間接</span>
+  <span class="tag t-infer">推導</span>
+  <span class="tag t-refuted">修正／待核</span>
+</div>
+<p><strong>已印證</strong>：多來源一致，或公司公告／財報可查。　<strong>官方口徑</strong>：單一主體自報，未經第三方驗證。　<strong>間接</strong>：媒體或券商轉述，原始來源未公開。　<strong>推導</strong>：本文依既有事實推理得出，非既有結論。　<strong>修正／待核</strong>：已被推翻、或存在明顯爭議的資訊。</p>
+
+<footer>
+  <p><strong>主要來源（2026-09-11 查證）</strong></p>
+  <ul>
+    <li>拓荊科技財報與多份券商研報（天風、方正、金元證券）——W2W 量產、D2W 驗證、混合鍵合收入結構、國產化率</li>
+    <li>味之素減供 30% 相關報導（中國台灣《工商時報》、格隆匯、集微網轉述）；高盛 ABF 載板供需缺口預測</li>
+    <li>華正新材、蓮花控股／紐菲斯、宏昌電子、生益科技、興森科技、深南電路公開資料與媒體報導</li>
+    <li>DNP、康寧、英特爾、台積電 CoPoS 進度；京東方、沃格光電、藍思科技、凱盛科技公開資料</li>
+    <li>長鑫科技科創板招股書與 IPO 註冊（證監許可〔2026〕1344 號）；長江存儲公開資訊；Counterpoint 分析師評論</li>
+  </ul>
+  <p style="margin-top:16px;">本報告為產業資訊整理與分析，不構成任何投資建議。所有比率類數據請連同來源一併引用——本專案已多次驗證，同一指標在不同機構口徑下足以改變判斷方向。</p>
+</footer>
+
+</div>
+</body>
+</html>

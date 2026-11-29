@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外溢訂單的真實流向，與內需托底的天花板</title>
+<style>
+:root{
+  --bg:#141416; --surface:#1c1c1f; --surface2:#232327;
+  --text:#e8e6e1; --text2:#a8a5a0; --text3:#75726e;
+  --line:#2f2f34; --line2:#3d3d44;
+  --red:#e24b4a; --red-bg:#2a1516; --red-line:#7a2725;
+  --amber:#ef9f27; --amber-bg:#2a1f0d; --amber-line:#7a5410;
+  --teal:#1d9e75; --teal-bg:#0f2820; --teal-line:#1a5a43;
+  --blue:#378add; --blue-bg:#12202f; --blue-line:#1c4a75;
+  --purple:#7f77dd; --purple-bg:#1c1a30; --purple-line:#3d3878;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px; line-height:1.75; letter-spacing:.01em;
+}
+.wrap{max-width:880px; margin:0 auto; padding:56px 28px 96px;}
+header{border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:44px;}
+.eyebrow{font-size:12px; letter-spacing:.16em; color:var(--text3); text-transform:uppercase; margin-bottom:14px;}
+h1{font-size:29px; font-weight:600; line-height:1.35; margin:0 0 16px; letter-spacing:-.01em;}
+.sub{color:var(--text2); font-size:14px; margin:0;}
+h2{font-size:20px; font-weight:600; margin:52px 0 20px; padding-top:26px; border-top:1px solid var(--line); letter-spacing:-.005em;}
+h2:first-of-type{border-top:none; padding-top:0;}
+h3{font-size:16px; font-weight:600; margin:32px 0 12px; color:var(--text);}
+h4{font-size:14px; font-weight:600; margin:22px 0 8px; color:var(--text2);}
+p{margin:0 0 15px;}
+ul,ol{margin:0 0 16px; padding-left:22px;}
+li{margin-bottom:8px;}
+strong{font-weight:600; color:#fff;}
+code{background:var(--surface2); padding:2px 6px; border-radius:4px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; color:#d9d5cd;}
+a{color:var(--blue); text-decoration:none;}
+
+.callout{
+  background:var(--surface); border-left:3px solid var(--line2);
+  border-radius:0 8px 8px 0; padding:18px 22px; margin:24px 0;
+}
+.callout.red{border-left-color:var(--red); background:var(--red-bg);}
+.callout.amber{border-left-color:var(--amber); background:var(--amber-bg);}
+.callout.teal{border-left-color:var(--teal); background:var(--teal-bg);}
+.callout.blue{border-left-color:var(--blue); background:var(--blue-bg);}
+.callout p:last-child{margin-bottom:0;}
+.callout .ct{font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; opacity:.75;}
+
+.verdict{
+  background:var(--surface); border:1px solid var(--line2); border-radius:10px;
+  padding:22px 26px; margin:26px 0;
+}
+.verdict h4{margin-top:0;}
+.verdict p:last-child{margin-bottom:0;}
+
+table{width:100%; border-collapse:collapse; margin:20px 0; font-size:13.5px;}
+th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{color:var(--text2); font-weight:600; font-size:12px; letter-spacing:.04em; text-transform:uppercase; background:var(--surface);}
+tr:last-child td{border-bottom:none;}
+td.num{font-variant-numeric:tabular-nums; white-space:nowrap;}
+
+.tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; font-weight:500; letter-spacing:.03em; white-space:nowrap;}
+.t-verified{background:var(--teal-bg); color:#5dcaa5; border:1px solid var(--teal-line);}
+.t-official{background:var(--blue-bg); color:#85b7eb; border:1px solid var(--blue-line);}
+.t-indirect{background:var(--amber-bg); color:#fac775; border:1px solid var(--amber-line);}
+.t-infer{background:var(--purple-bg); color:#afa9ec; border:1px solid var(--purple-line);}
+.t-refuted{background:var(--red-bg); color:#f09595; border:1px solid var(--red-line);}
+
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:22px 0;}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:16px 18px;}
+.card .k{font-size:12px; color:var(--text3); margin-bottom:6px;}
+.card .v{font-size:22px; font-weight:600; line-height:1.2; font-variant-numeric:tabular-nums;}
+.card .n{font-size:12px; color:var(--text2); margin-top:6px; line-height:1.5;}
+
+.flow{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:22px 0; font-size:13px;}
+.flow .step{background:var(--surface); border:1px solid var(--line2); border-radius:7px; padding:9px 14px;}
+.flow .arw{color:var(--text3);}
+
+footer{margin-top:64px; padding-top:26px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text3);}
+footer p{margin-bottom:8px;}
+.legend{display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">深挖報告 II · 需求側與供給側</div>
+  <h1>外溢訂單的真實流向，<br>與內需托底的天花板</h1>
+  <p class="sub">承接 2026-09-11 的「陪跑機會」分析。檢驗兩個假設：<em>外溢訂單是不是「國內公司做國外鏈 + 國外公司訂單」的組合？內需托底是不是因為國產比率不足，所以仍然會被卡？</em></p>
+</header>
+
+<h2>先講結論</h2>
+
+<div class="verdict">
+  <h4>問題一：外溢訂單的構成</h4>
+  <p>你的 A／B 分類<strong>方向上對，但漏掉了最關鍵的一半</strong>。外溢訂單的主要承接方<strong>不是大陸廠商</strong>，而是中國台灣地區的日月光／矽品與美國的 Amkor。而且台積電外溢出去的只是<strong>後段 WoS（技術含量最低那一段）</strong>，前段 CoW 仍留在自己手裡。<span class="tag t-verified">已印證</span></p>
+</div>
+
+<div class="verdict">
+  <h4>問題二：內需托底與自主可控</h4>
+  <p>兩者<strong>不是同一件事，也不能互相替代</strong>。內需托底決定「<strong>能不能活</strong>」，自主可控決定「<strong>能走多遠</strong>」。你問的「容易被卡」——<strong>卡的不是內需，是「用內需換產能」這一步</strong>。而這一步的成敗，取決於落在哪一層製程：成熟製程托得住，先進製程托不住。<span class="tag t-verified">已印證</span></p>
+</div>
+
+<div class="legend">
+  <span class="tag t-verified">已印證</span>
+  <span class="tag t-official">官方／廠商口徑</span>
+  <span class="tag t-indirect">間接推得</span>
+  <span class="tag t-infer">本文推導</span>
+  <span class="tag t-refuted">已被證偽</span>
+</div>
+
+<h2>第一部分 · 外溢訂單：修正三個前提</h2>
+
+<h3>1.1 你的假設先攤開來檢驗</h3>
+
+<p>你的問題是：「外溢訂單，意思是國內公司，但是在 A：做國外產業鏈；B：國外公司的訂單，這 2 部分，對吧？」</p>
+
+<p>這裡有一個<strong>需要修正的概念摺疊</strong>。在封測業裡，「做國外產業鏈」與「拿國外公司的訂單」<strong>不是兩件事，是同一件事的兩種說法</strong>——封測廠的商業模式本體就是「為客戶代工」，客戶是國外廠商，那它自然就嵌在國外主導的鏈條裡。所以你列的 A 和 B，<strong>不是「兩部分」，而是一體兩面</strong>。<span class="tag t-infer">本文推導</span></p>
+
+<p>真正該切開的，是另一個維度——<strong>「長期嵌入全球分工」與「短期產能外溢」是兩種性質完全不同的收入</strong>。這才是問題的核心。</p>
+
+<h3>1.2 修正一：真正該分的是「長期代工」vs「短期外溢」</h3>
+
+<table>
+  <thead>
+    <tr><th>類型</th><th>代表案例</th><th>依賴什麼</th><th>時效性</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>長期嵌入全球分工</strong></td>
+      <td>通富微電承接 AMD 全球約 <strong>80%</strong> 的 CPU／GPU 封測訂單（持股蘇州、檳城兩廠各 85%）</td>
+      <td>股權綁定、技術對接、認證週期</td>
+      <td>穩定，與台積電產能缺口無關</td>
+    </tr>
+    <tr>
+      <td><strong>短期產能外溢</strong></td>
+      <td>台積電 CoWoS 產能不足，把後段工序分給 OSAT</td>
+      <td>台積電自己的產能缺口</td>
+      <td><strong>有時效</strong>——缺口一補上就消失</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout amber">
+  <div class="ct">關鍵區分</div>
+  <p>通富微電拿 AMD 的單，<strong>不是「台積電外溢出來的」</strong>——那是 AMD 主動的長期封測外包決策。把它算進「外溢訂單」，就會高估外溢的規模與價值，也會低估它對台積電產能缺口的依賴程度。</p>
+</div>
+
+<h3>1.3 修正二：大陸封測廠的真實營收結構</h3>
+
+<div class="grid2">
+  <div class="card">
+    <div class="k">長電科技 · 2026 中報</div>
+    <div class="v">72.81%</div>
+    <div class="n">海外收入佔比（142.18 億／195.27 億元）<br>客戶分散，前五大合計不足 30%</div>
+  </div>
+  <div class="card">
+    <div class="k">通富微電 · 2026 中報</div>
+    <div class="v">63.40%</div>
+    <div class="n">境外收入佔比（101.71 億／160.41 億元）<br>AMD 一家貢獻 50%+</div>
+  </div>
+  <div class="card">
+    <div class="k">華天科技 · 2026 中報</div>
+    <div class="v">36.5%</div>
+    <div class="n">海外收入佔比<br>以國內客戶為主（63.5%），存儲封測國內第一</div>
+  </div>
+  <div class="card">
+    <div class="k">盛合晶微 · 客戶結構</div>
+    <div class="v">74%</div>
+    <div class="n">收入來自華為<br>國內 2.5D 中介層市佔率約 85%</div>
+  </div>
+</div>
+
+<p>這組數字的含義很直接：<strong>大陸封測龍頭的營收主體，是「為全球產業鏈服務」，而不是「被內需托著」</strong>。長電超過七成、通富超過六成的收入來自海外。這正是你說的 A 的真實規模。<span class="tag t-verified">已印證（公司財報）</span></p>
+
+<p>唯一明顯偏向內需的是<strong>華天科技</strong>（國內 63.5%）與<strong>盛合晶微</strong>（華為佔 74%）——而這兩家的共同點是：<strong>都更靠近國產替代與國產算力這條線</strong>。</p>
+
+<h3>1.4 修正三（最重要）：外溢訂單主要流向誰</h3>
+
+<p>這是這一輪挖出的<strong>最關鍵事實</strong>，也是對「外溢訂單」直覺的最大修正。</p>
+
+<table>
+  <thead>
+    <tr><th>2026 年台積電 CoWoS 外包去向</th><th>承接方</th><th>規模</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Amkor（美國）</td><td>艾克爾</td><td class="num">18–19 萬片／年</td></tr>
+    <tr><td>SPIL 矽品（中國台灣地區，日月光旗下）</td><td>矽品精密</td><td class="num">6–8 萬片／年</td></tr>
+    <tr><td colspan="2"><strong>合計外溢規模</strong></td><td class="num"><strong>24–27 萬片／年</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="callout red">
+  <div class="ct">必須看清的一件事</div>
+  <p>台積電 CoWoS 外包的<strong>前兩大承接方是美國的 Amkor 與中國台灣地區的矽品</strong>。日月光投控 2026 年 LEAP 先進封裝收入預計從 16 億美元翻倍至 32–35 億美元，其中<strong>台積電外包訂單佔其 LEAP 收入 80% 以上</strong>。</p>
+  <p>摩根大通估算：2026 年起，最高端的 CoWoS-L 約 <strong>70% 的後段工序</strong>外包給 ASE 與矽品。</p>
+  <p>換句話說——<strong>「外溢訂單」這塊餅的最大受益者，不是大陸封測廠。</strong><span class="tag t-verified">已印證</span></p>
+</div>
+
+<h4>為什麼選日月光而不是長電？</h4>
+
+<p>產業給出的答案是<strong>地理鄰近性與長期協作</strong>：台積電新竹／台中／台南廠到日月光高雄／中壢廠只需數小時車程，封裝設計與良率改善的細部微調需要工程師直接互動。這種物理鄰近形成的壁壘，報告原文稱之為「<strong>其他國家難以複製的進入壁壘</strong>」。</p>
+
+<p>這句話值得停下來想一秒。它說明外溢訂單<strong>不是「誰便宜給誰」，而是「誰能配合微調給誰」</strong>——即外溢本身是有技術門檻的。這反過來印證了上一份報告的判斷：大陸在先進封裝確實存在代差。<span class="tag t-indirect">間接推得</span></p>
+
+<h3>1.5 外溢的環節：後段 WoS，不是前段 CoW</h3>
+
+<div class="flow">
+  <span class="step"><strong>前段 CoW</strong><br><span style="color:var(--text3);font-size:12px">晶片鍵合到矽中介層</span></span>
+  <span class="arw">→</span>
+  <span class="step" style="border-color:#7a2725"><strong>留在台積電</strong><br><span style="color:var(--text3);font-size:12px">高精度對位、熱管理、良率</span></span>
+  <span class="arw">｜</span>
+  <span class="step"><strong>後段 WoS</strong><br><span style="color:var(--text3);font-size:12px">中介層鍵合到基板、測試</span></span>
+  <span class="arw">→</span>
+  <span class="step" style="border-color:#7a5410"><strong>外包給 OSAT</strong><br><span style="color:var(--text3);font-size:12px">相對簡單的工序</span></span>
+</div>
+
+<p>台積電對外說得很清楚：外包的是<strong>「相對簡單的後段 WoS（Wafer-on-Substrate）部分」</strong>，<strong>複雜的前段 CoW 仍留在自己手裡</strong>。而且外包還有第二個目的——把研發資源集中到 SoIC 與 3D 堆疊這些「下一手」技術上。</p>
+
+<div class="callout">
+  <div class="ct">這句話的分量</div>
+  <p>它意味著：<strong>外溢出來的是價值量最低、技術壁壘最淺的那一段。</strong>前端最卡脖子的工序，台積電一步都沒讓。所以「承接外溢訂單」這件事，本質上是<strong>接別人的低毛利後段</strong>，不是接技術轉移。<span class="tag t-indirect">間接推得</span></p>
+</div>
+
+<h3>1.6 時效性：這個窗口什麼時候關</h3>
+
+<table>
+  <thead>
+    <tr><th>時點</th><th>台積電 CoWoS 月產能</th><th>加上 OSAT 後行業總量</th><th>缺口</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2022 年</td><td class="num">約 1.5 萬片</td><td>—</td><td>—</td></tr>
+    <tr><td>2025 年</td><td class="num">約 7 萬片</td><td>—</td><td>—</td></tr>
+    <tr><td>2026 年底</td><td class="num">12–14 萬片</td><td class="num">約 20 萬片</td><td>約 10–20%</td></tr>
+    <tr><td>2027 年底</td><td class="num">19–20 萬片（目標 20＋）</td><td>—</td><td>收窄</td></tr>
+    <tr><td>2028 年底</td><td class="num">約 22 萬片</td><td>—</td><td>進一步收窄</td></tr>
+  </tbody>
+</table>
+
+<p>台積電 2022–2027 年 CoWoS 產能複合年增長率<strong>超過 80%</strong>。同時，英偉達一家已預訂 2026 年約 <strong>80–85 萬片</strong> CoWoS 晶圓，佔台積電該年度總產能 50% 以上，博通、AMD 等對手只能分剩下的。</p>
+
+<div class="callout amber">
+  <div class="ct">判定</div>
+  <p>外溢窗口的<strong>開啟原因是「台積電自己來不及」</strong>，而台積電正在用 CAGR 80% 的速度解決這個問題，並且靠「把低價值段外包出去」加速。<strong>這是一個註定會關上的窗口</strong>——差別只在 2027 還是 2028。靠外溢訂單吃飯，是有保鮮期的。</p>
+</div>
+
+<h3>1.7 第一部分的結論</h3>
+
+<div class="verdict">
+  <p><strong>外溢訂單的三個真相：</strong></p>
+  <p><strong>一、主承接方不是大陸廠商</strong>，是美國 Amkor 與中國台灣地區的日月光／矽品。<span class="tag t-verified">已印證</span></p>
+  <p><strong>二、外溢的是技術含量最低的後段 WoS</strong>，前段 CoW 台積電一步不讓。<span class="tag t-indirect">間接推得</span></p>
+  <p><strong>三、這塊收入有明確的到期日</strong>——台積電擴產即窗口關閉。<span class="tag t-verified">已印證</span></p>
+  <p style="margin-top:14px">所以「國內公司做國外鏈」這件事是真的（長電 72.81%、通富 63.40% 的海外收入就是證據），但<strong>它支撐的不是「外溢紅利」，而是「長期代工分工」</strong>。你原本想驗證的那個「外溢 = 機會」的連結，成立的成分比直覺中小得多。</p>
+</div>
+
+<h2>第二部分 · 內需托底與自主可控：不是一回事</h2>
+
+<h3>2.1 你的問題裡藏著一個合併</h3>
+
+<p>你的原話是：「內需托底，就比較容易分。但因為國產比率要分，容易被卡，還是自主可控對吧？」</p>
+
+<p>這句話把兩件事合併了，而它們其實站在<strong>產業鏈的兩端</strong>：</p>
+
+<table>
+  <thead>
+    <tr><th></th><th>內需托底</th><th>自主可控</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>解決什麼問題</strong></td><td>需求從哪裡來</td><td>供給能不能做出來</td></tr>
+    <tr><td><strong>位置</strong></td><td>需求側</td><td>供給側</td></tr>
+    <tr><td><strong>本質作用</strong></td><td>保證有訂單、有現金流、有迭代場景</td><td>決定產能上限與成本結構</td></tr>
+    <tr><td><strong>能不能被外部卡</strong></td><td><strong>不能</strong>（需求是內生的）</td><td><strong>能</strong>（設備、材料可被斷供）</td></tr>
+  </tbody>
+</table>
+
+<div class="callout blue">
+  <div class="ct">所以你的直覺要修正的地方</div>
+  <p>「內需托底容易被卡」這個說法<strong>不成立</strong>——內需是內生的，卡不住。真正會被卡的，是<strong>「把內需兌換成產能」這一步</strong>。所以準確的表述是：<strong>內需托底的兌現率，取決於自主可控的進度。</strong><span class="tag t-infer">本文推導</span></p>
+</div>
+
+<h3>2.2 內需側：確定性極高，而且已經在兌現</h3>
+
+<div class="grid2">
+  <div class="card">
+    <div class="k">2026 年國內 AI 加速芯片總需求</div>
+    <div class="v">約 420 萬顆</div>
+    <div class="n">需求端不是瓶頸——瓶頸在供給</div>
+  </div>
+  <div class="card">
+    <div class="k">國產 AI 芯片市佔率</div>
+    <div class="v">突破 60%</div>
+    <div class="n">英偉達在華份額降至 30–40%</div>
+  </div>
+  <div class="card">
+    <div class="k">英偉達在華份額變化</div>
+    <div class="v">40% → 8%</div>
+    <div class="n">伯恩斯坦預測（2025 → 2026）</div>
+  </div>
+  <div class="card">
+    <div class="k">企業 AI 加速器預算投向國產</div>
+    <div class="v">46%</div>
+    <div class="n">彭博調查，未來 12 個月（目前 30%）</div>
+  </div>
+</div>
+
+<p>這是一組<strong>互相印證的需求側證據</strong>：市場份額在快速轉向國產，採購預算在結構性遷移。需求側的托底不僅存在，而且<strong>正在實際發生</strong>。<span class="tag t-verified">已印證</span></p>
+
+<h3>2.3 供給側：硬約束，只有一條產線</h3>
+
+<div class="callout red">
+  <div class="ct">全篇最硬的一個數字</div>
+  <p><strong>中芯國際 N+2（等效 7nm）是全國唯一能規模量產先進 AI 芯片的產線。</strong></p>
+  <p>2026 年底目標月產能 <strong>7 萬片</strong> → 年化折算 AI 芯片上限約 <strong>260 萬顆</strong>。</p>
+  <p>而同年國內需求約 <strong>420 萬顆</strong> —— <strong>缺口 160 萬顆，供需比僅 62%。</strong></p>
+  <p>缺口不是 10%、20%，是<strong>接近四成</strong>。<span class="tag t-verified">已印證（多方引用同一組數字）</span></p>
+</div>
+
+<h4>這 260 萬顆怎麼分</h4>
+
+<table>
+  <thead>
+    <tr><th>廠商</th><th>產能配額</th><th>備註</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>華為</td><td class="num">約 43%</td><td>五年長約鎖定；海思團隊深度參與 N+2 良率爬坡</td></tr>
+    <tr><td>寒武紀</td><td class="num">9–11%</td><td>2026 出貨上限約 50 萬顆，在手訂單超 80 億元</td></tr>
+    <tr><td>阿里平頭哥</td><td class="num">5–8%</td><td>2026 出貨預計 40–50 萬張</td></tr>
+    <tr><td>其餘初創（壁仞／摩爾／沐曦／燧原等）</td><td class="num">剩餘份額</td><td>在餘額裡互相競爭，生存窗口被認為在 2027 年底前收窄</td></tr>
+  </tbody>
+</table>
+
+<p>分配邏輯不是純商業的。報告原文稱之為「<strong>非市場邏輯</strong>」——戰略對齊與供應鏈安全優先於標準商業條款。這本身也說明：<strong>這是一個配給制市場</strong>，而配給制是供給不足的典型症狀。</p>
+
+<h3>2.4 中芯的三重瓶頸（供給側為什麼擴不快）</h3>
+
+<table>
+  <thead>
+    <tr><th>瓶頸</th><th>具體內容</th><th>後果</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>設備</strong></td>
+      <td>無 EUV，只能靠 DUV 多重曝光</td>
+      <td>製造時間是國際領先廠的 <strong>2–3 倍</strong></td>
+    </tr>
+    <tr>
+      <td><strong>成本</strong></td>
+      <td>先進製程每片晶圓製造成本</td>
+      <td>比國際歷史標準<strong>高 40%–50%</strong></td>
+    </tr>
+    <tr>
+      <td><strong>良率</strong></td>
+      <td>基線良率剛跨過 50%</td>
+      <td>僅達到<strong>經濟盈虧平衡線</strong>，快速擴產是財務風險</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>中芯聯席 CEO 趙海軍在業績會上承認「產能虹吸效應加劇」——機器學習架構正在大量吸收該廠的高階產能。新建一條等效產線（設備採購＋製程驗證＋良率爬坡）需要 <strong>3–5 年</strong>。<span class="tag t-official">官方口徑</span></p>
+
+<div class="callout amber">
+  <div class="ct">這三條合起來說明什麼</div>
+  <p>良率 50% 意味著<strong>做出來的近一半是廢的</strong>；成本高 40–50% 意味著<strong>同樣的錢買不到同樣的產能</strong>；DUV 多重曝光慢 2–3 倍意味著<strong>同樣的設備跑不出同樣的節拍</strong>。</p>
+  <p>三個乘起來，就是為什麼「需求 420 萬顆、只能供 260 萬顆」——<strong>不是不想擴，是擴不快。</strong></p>
+</div>
+
+<h3>2.5 「國產比率」必須分層看——這是回答你問題的關鍵</h3>
+
+<p>你問「因為國產比率要分，容易被卡」——這句話是<strong>對的，但必須分層</strong>。同一條產業鏈上，「國產比率」在不同層級差了 3–4 倍。</p>
+
+<h4>半導體設備國產化率（2026）</h4>
+
+<table>
+  <thead>
+    <tr><th>環節</th><th>整體</th><th>成熟製程 28nm+</th><th>先進製程 14nm−</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>清洗設備</td><td class="num">80%</td><td class="num">90%+</td><td class="num">約 50%</td></tr>
+    <tr><td>刻蝕設備</td><td class="num">65%</td><td class="num">80%+</td><td class="num">約 20%</td></tr>
+    <tr><td>薄膜沉積</td><td class="num">61%</td><td class="num">75%+</td><td class="num">約 40%</td></tr>
+    <tr><td>量測／檢測</td><td class="num">25%</td><td class="num">40%+</td><td class="num">&lt;10%</td></tr>
+    <tr><td>光刻機</td><td class="num">&lt;1%（EUV）／18%（DUV）</td><td class="num">28nm DUV 驗證中</td><td class="num"><strong>EUV 完全依賴進口</strong></td></tr>
+  </tbody>
+</table>
+
+<p class="sub" style="font-size:12.5px;color:var(--text3)">另一組口徑（Bernstein，經媒體引用）：刻蝕約 31%、CMP 約 39%、清洗約 29%、薄膜沉積約 27%、塗膠顯影約 6%、量檢測約 10%。不同機構口徑差異明顯，取用時需標明來源。</p>
+
+<h4>先進封裝材料國產化率（2026，整體約 42%）</h4>
+
+<table>
+  <thead>
+    <tr><th>材料</th><th>國產化率</th><th>狀態</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>環氧塑封料（EMC）</td><td class="num">&gt;65%</td><td>本土主導，中低端全面替代</td></tr>
+    <tr><td>底部填充膠</td><td class="num">約 35%</td><td>中低端批量替代，高端仍進口</td></tr>
+    <tr><td>封裝光刻膠</td><td class="num">&lt;18%</td><td>超高精度幾乎完全依賴 JSR、信越等</td></tr>
+    <tr><td>ABF 載板</td><td class="num">10–30%</td><td>深南電路是國內唯一批量供貨內資廠商</td></tr>
+    <tr><td>玻璃原片（封裝級）</td><td class="num"><strong>三家仍在研發階段</strong></td><td>彩虹、旗濱、凱盛均自陳未進入半導體封裝量產</td></tr>
+  </tbody>
+</table>
+
+<div class="callout teal">
+  <div class="ct">分層之後，答案就清楚了</div>
+  <p><strong>成熟製程（28nm+）：</strong>設備國產化率 80%+，材料中低端 70–80% → <strong>自主可控基本成立，內需托底真的托得住</strong>。</p>
+  <p><strong>先進製程（14nm−）：</strong>設備國產化率 15–25%，光刻 &lt;1%，量檢測 &lt;10% → <strong>自主可控未成立，內需托不住</strong>。</p>
+  <p>所以你那句「因為國產比率要分，容易被卡」——<strong>精確的表述是：被卡的是「先進製程那一層」，而這一層恰恰是 AI 算力最需要的那一層。</strong><span class="tag t-verified">已印證</span></p>
+</div>
+
+<h3>2.6 關鍵機制：內需是燃料，自主是軸承</h3>
+
+<p>產業裡有一個反覆出現的機制描述，值得單獨拎出來：</p>
+
+<div class="flow">
+  <span class="step">外部管制</span>
+  <span class="arw">→</span>
+  <span class="step">晶圓廠被迫導入國產設備</span>
+  <span class="arw">→</span>
+  <span class="step">「邊用邊改、邊改邊精」</span>
+  <span class="arw">→</span>
+  <span class="step" style="border-color:#1a5a43">正向迭代飛輪</span>
+</div>
+
+<p>這個飛輪要轉起來，需要兩樣東西，而它們正好對應你的兩個概念：</p>
+
+<ul>
+  <li><strong>燃料 = 內需訂單。</strong>沒有訂單，國產設備沒有客戶、沒有量產數據、無法迭代。</li>
+  <li><strong>軸承 = 設備與材料的可獲得性。</strong>沒有自主，產能天花板就被鎖死，內需只能被滿足一部分。</li>
+</ul>
+
+<div class="callout">
+  <div class="ct">所以兩者的關係是</div>
+  <p><strong>內需托底不是自主可控的替代品，而是自主可控的燃料。</strong>兩者缺一不可，但也不是同一件事——把它們混為一談，就會誤判「有需求」等於「能突破」。</p>
+</div>
+
+<h3>2.7 第二部分的結論：一個可以自檢的判別式</h3>
+
+<p>有沒有辦法驗證上面的判斷？有，而且兩個數字互相牽制：</p>
+
+<table>
+  <thead>
+    <tr><th>觀察</th><th>如果內需托底無效</th><th>如果自主可控已完成</th><th>實際情況</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>國產芯片市佔率</td>
+      <td>不會從 30% 升到 60%</td>
+      <td>—</td>
+      <td><strong>突破 60%</strong> → 托底有效</td>
+    </tr>
+    <tr>
+      <td>供需缺口</td>
+      <td>—</td>
+      <td>不會有 38% 缺口</td>
+      <td><strong>缺口 160 萬顆</strong> → 自主未完成</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  <p>兩個數據<strong>同時存在</strong>，正好證明：</p>
+  <p><strong>內需托底有效（份額在漲），但自主可控未完成（缺口還在）。</strong></p>
+  <p>這也正是中國半導體當下的真實位置——<strong>不是「有希望」或「沒希望」的二選一，而是「需求側已經贏了，供給側還在爬」的中間態。</strong></p>
+</div>
+
+<h2>第三部分 · 兩題合看</h2>
+
+<p>把兩部分疊在一起，會看到一個<strong>不對稱的結構</strong>：</p>
+
+<table>
+  <thead>
+    <tr><th></th><th>需求側</th><th>供給側</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>內部市場</strong></td>
+      <td style="color:#5dcaa5">強：420 萬顆需求、市佔 60%、預算 46% 轉向</td>
+      <td style="color:#f09595">弱：唯一產線、良率 50%、成本高 40–50%</td>
+    </tr>
+    <tr>
+      <td><strong>外部市場</strong></td>
+      <td style="color:#fac775">中：外溢訂單存在但有時效</td>
+      <td style="color:#fac775">中：只能接後段 WoS，前段不讓</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout blue">
+  <div class="ct">這兩題其實是同一個結構的兩面</div>
+  <p><strong>外溢訂單</strong>是「供給側不足」的<strong>外部補償</strong>——你產能不夠，所以去接別人的溢出。</p>
+  <p><strong>內需托底</strong>是「需求側充足」的<strong>內部支撐</strong>——你產能不足，但至少訂單不用愁。</p>
+  <p>而<strong>自主可控</strong>才是那個決定性的變量：它決定前兩者最終能不能變成真正的能力。外溢會到期，內需會撞天花板——<strong>只有自主可控能讓這兩條線接起來。</strong></p>
+</div>
+
+<h2>證據分級總表</h2>
+
+<table>
+  <thead>
+    <tr><th>結論</th><th>等級</th><th>依據</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>台積電 CoWoS 外包前兩大承接方為 Amkor 與矽品</td><td><span class="tag t-verified">已印證</span></td><td>多方引用 TrendForce／日月光財測</td></tr>
+    <tr><td>外溢環節為後段 WoS，前段 CoW 留在台積電</td><td><span class="tag t-verified">已印證</span></td><td>產業報告明確表述</td></tr>
+    <tr><td>台積電 CoWoS 產能 CAGR &gt;80%（2022–2027）</td><td><span class="tag t-verified">已印證</span></td><td>台積電技術論壇</td></tr>
+    <tr><td>長電海外收入 72.81%、通富 63.40%</td><td><span class="tag t-verified">已印證</span></td><td>2026 年公司中報</td></tr>
+    <tr><td>中芯 N+2 為全國唯一規模量產先進 AI 芯片產線</td><td><span class="tag t-verified">已印證</span></td><td>多方報導一致</td></tr>
+    <tr><td>2026 年供需缺口 160 萬顆（供需比 62%）</td><td><span class="tag t-verified">已印證</span></td><td>多方引用同一組數字</td></tr>
+    <tr><td>中芯良率剛過 50%、成本高 40–50%</td><td><span class="tag t-official">廠商口徑</span></td><td>業績會與產業報導</td></tr>
+    <tr><td>設備／材料國產化率各項數據</td><td><span class="tag t-indirect">間接</span></td><td>不同機構口徑差異大，需標明來源</td></tr>
+    <tr><td>「內需托底容易被卡」的表述不成立</td><td><span class="tag t-infer">本文推導</span></td><td>基於需求／供給分層的分析</td></tr>
+    <tr><td>外溢訂單有時效、窗口 2027–2028 收窄</td><td><span class="tag t-infer">本文推導</span></td><td>由台積電擴產曲線推出</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  <p><strong>方法與局限</strong></p>
+  <p>本報告所有廠商配額、良率、產能數字均來自公開報導與券商研究轉述，未經一手驗證。國產化率數據因機構口徑不同差異顯著（如同一設備環節可有 31% 與 65% 兩種說法），引用時務必標明來源與統計範圍。凡標為「本文推導」者，是分析結論而非事實陳述，請自行複核。</p>
+  <p>本報告為前兩份研究的延續：主報告《華為韜定律與麒麟 9050 Pro 深度研究》、補充報告《深挖：黃仁勳評價與封裝價值佔比》。三者構成完整的「韜定律 → 先進封裝 → 陪跑機會 → 外溢與內需」分析鏈。</p>
+</footer>
+
+</div>
+</body>
+</html>

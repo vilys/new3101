@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韜定律落地元年：從論文到矽片的一個月</title>
+<style>
+:root{
+  --bg:#141416; --surface:#1c1c1f; --surface2:#232327;
+  --text:#e8e6e1; --text2:#a8a5a0; --text3:#75726e;
+  --line:#2f2f34; --line2:#3d3d44;
+  --red:#e24b4a; --red-bg:#2a1516; --red-line:#7a2725;
+  --amber:#ef9f27; --amber-bg:#2a1f0d; --amber-line:#7a5410;
+  --teal:#1d9e75; --teal-bg:#0f2820; --teal-line:#1a5a43;
+  --blue:#378add; --blue-bg:#12202f; --blue-line:#1c4a75;
+  --purple:#7f77dd; --purple-bg:#1c1a30; --purple-line:#3d3878;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px; line-height:1.75; letter-spacing:.01em;
+}
+.wrap{max-width:900px; margin:0 auto; padding:56px 28px 96px;}
+header{border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:40px;}
+.eyebrow{font-size:12px; letter-spacing:.16em; color:var(--text3); text-transform:uppercase; margin-bottom:14px;}
+h1{font-size:29px; font-weight:600; line-height:1.35; margin:0 0 16px; letter-spacing:-.01em;}
+.sub{color:var(--text2); font-size:14px; margin:0;}
+h2{font-size:20px; font-weight:600; margin:56px 0 20px; padding-top:28px; border-top:1px solid var(--line); letter-spacing:-.005em;}
+h2:first-of-type{border-top:none; padding-top:0;}
+h3{font-size:16px; font-weight:600; margin:32px 0 12px; color:var(--text);}
+h4{font-size:14px; font-weight:600; margin:22px 0 8px; color:var(--text2);}
+p{margin:0 0 15px;}
+ul,ol{margin:0 0 16px; padding-left:22px;}
+li{margin-bottom:8px;}
+strong{font-weight:600; color:#fff;}
+em{color:var(--text2); font-style:normal;}
+code{background:var(--surface2); padding:2px 6px; border-radius:4px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; color:#d9d5cd;}
+a{color:var(--blue); text-decoration:none;}
+
+.callout{
+  background:var(--surface); border-left:3px solid var(--line2);
+  border-radius:0 8px 8px 0; padding:18px 22px; margin:24px 0;
+}
+.callout.red{border-left-color:var(--red); background:var(--red-bg);}
+.callout.amber{border-left-color:var(--amber); background:var(--amber-bg);}
+.callout.teal{border-left-color:var(--teal); background:var(--teal-bg);}
+.callout.blue{border-left-color:var(--blue); background:var(--blue-bg);}
+.callout.purple{border-left-color:var(--purple); background:var(--purple-bg);}
+.callout p:last-child{margin-bottom:0;}
+.callout .ct{font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; opacity:.75;}
+
+.verdict{
+  background:var(--surface); border:1px solid var(--line2); border-radius:10px;
+  padding:22px 26px; margin:26px 0;
+}
+.verdict h4{margin-top:0;}
+.verdict p:last-child{margin-bottom:0;}
+
+table{width:100%; border-collapse:collapse; margin:20px 0; font-size:13.5px;}
+th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{color:var(--text2); font-weight:600; font-size:12px; letter-spacing:.04em; text-transform:uppercase; background:var(--surface2);}
+tr:last-child td{border-bottom:none;}
+td.num{font-variant-numeric:tabular-nums; white-space:nowrap;}
+
+.tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; font-weight:500; letter-spacing:.03em; white-space:nowrap;}
+.t-verified{background:var(--teal-bg); color:#5dcaa5; border:1px solid var(--teal-line);}
+.t-official{background:var(--blue-bg); color:#85b7eb; border:1px solid var(--blue-line);}
+.t-indirect{background:var(--amber-bg); color:#fac775; border:1px solid var(--amber-line);}
+.t-infer{background:var(--purple-bg); color:#afa9ec; border:1px solid var(--purple-line);}
+.t-refuted{background:var(--red-bg); color:#f09595; border:1px solid var(--red-line);}
+
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:22px 0;}
+.card{background:var(--surface2); border:1px solid var(--line); border-radius:9px; padding:15px 17px;}
+.card .k{font-size:12px; color:var(--text3); margin-bottom:6px;}
+.card .v{font-size:21px; font-weight:600; line-height:1.2; font-variant-numeric:tabular-nums;}
+.card .n{font-size:12px; color:var(--text2); margin-top:6px; line-height:1.5;}
+
+.tl{list-style:none; padding:0; margin:20px 0 20px 0; border-left:2px solid var(--line2);}
+.tl li{position:relative; padding:0 0 18px 22px; margin:0; font-size:13.5px;}
+.tl li:before{content:""; position:absolute; left:-6px; top:8px; width:10px; height:10px; border-radius:50%; background:var(--line2); border:2px solid var(--bg);}
+.tl li.done:before{background:var(--teal);}
+.tl li.now:before{background:var(--amber);}
+.tl li.future:before{background:var(--text3);}
+.tl .tlk{font-weight:600; color:#fff; margin-right:8px; font-variant-numeric:tabular-nums;}
+
+.formula{
+  background:var(--surface2); border:1px dashed var(--line2); border-radius:8px;
+  padding:14px 18px; margin:18px 0; font-size:14px;
+}
+.formula .fl{font-size:11.5px; color:var(--text3); letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px;}
+
+footer{margin-top:64px; padding-top:26px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text3);}
+footer p{margin-bottom:8px;}
+footer li{margin-bottom:5px; font-size:12.5px;}
+.legend{display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px;}
+.src{font-size:12px; color:var(--text3); margin-top:-8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">深挖報告 IV · 2026-09-11 → 2026-10-12</div>
+  <h1>韜定律落地元年<br>——從論文到矽片的一個月</h1>
+  <p class="sub">承接前四份報告。上一輪的結論是「陪跑能否升格為並跑，取決於四道閘門」。這份報告覆蓋的這一個月，恰好是<strong>第一道閘門被從側面繞過的一個月</strong>——韜定律沒有等 ABF 膜、沒有等玻璃基板，它先在<strong>邏輯芯片這一側</strong>把論文變成了量產實物。</p>
+</header>
+
+<h2>先講結論：三句話</h2>
+
+<div class="verdict">
+  <h4>第一句：韜定律已經不是「概念」了，它有了獨立驗證的矽片證據。</h4>
+  <p>極客灣用切片機把量產中的麒麟 9050 Pro 剝開，實測數據與華為論文<strong>逐項吻合</strong>——1.5μm 混合鍵合間距、約 8 萬根 TSV、約 5000 萬個垂直互連、雙層各約 120mm²。<span class="tag t-verified">已印證</span>這是本專案追蹤至今，第一個<strong>由第三方對硬體實物做出的、可證偽的</strong>驗證。</p>
+</div>
+
+<div class="verdict">
+  <h4>第二句：它證明的是「能效可以靠架構贏」，還沒有證明「性能可以贏」。</h4>
+  <p>遊戲實測能效已逼近 A19 Pro 與驍龍 8 Elite 頂級梯隊（《原神》890P 滿 60 幀僅 4.2W）；但 Geekbench 7 單核 1813 分，仍落在<strong>驍龍 8 Gen 1（2021）與 8 Gen 2（2022）之間</strong>。<span class="tag t-verified">已印證</span><strong>能效突圍成立，峰值性能未追平。</strong></p>
+</div>
+
+<div class="verdict">
+  <h4>第三句（最反直覺）：混合鍵合的「AI 需求」其實被推遲了，華為反而跑在前面。</h4>
+  <p>我原本以為 HBM 是混合鍵合的最大出海口。但 SK 海力士在 2026 年 8 月 Hot Chips 明說：<strong>HBM4E 不會用混合鍵合，最早要到 HBM5</strong>，Rubin 世代前繼續用 MR-MUF。<span class="tag t-verified">已印證</span>首批大規模混合鍵合 HBM 量產，看起來是 <strong>2028–2030</strong> 的事。</p>
+  <p>也就是說：<strong>混合鍵合在「記憶體側」的規模化被推遲，而在「邏輯側」，華為已經用它做出了量產手機 SoC。</strong>這是一個沒人預料到的先後順序。</p>
+</div>
+
+<div class="callout blue">
+  <div class="ct">這份報告怎麼讀</div>
+  <p>前三節是「韜定律自己」——論文、拆解、實測。第四節是「AI 算力側」。第五、六節是「行業關係與發展」，回答你問的後半段。每一節末尾都有一句<strong>可證偽的判別</strong>，方便你日後自我複核。</p>
+</div>
+
+<h2>這一個月發生了什麼：四個節點</h2>
+
+<ul class="tl">
+  <li class="done"><span class="tlk">09-04</span>何庭波在中科院 ChinaXiv 發表第三篇韜定律論文《Huawei's τ Chip Was Supposed to Melt?（華為的韜芯片會熔化嗎）》，<strong>正面迎戰散熱質疑</strong>。<span class="tag t-verified">已印證</span></li>
+  <li class="done"><span class="tlk">09-17</span>華為全聯接大會 2026（上海）。汪濤宣布：昇騰 950 超節點<strong>已規模商用</strong>；發布全球首個 NPO 光引擎超節點<strong>昇騰 960</strong>；<strong>昇騰 960 芯片提前三個季度</strong>，2027 Q1 就緒。<span class="tag t-verified">已印證</span></li>
+  <li class="done"><span class="tlk">10-01</span>Mate 90 系列發布，<strong>四代 τ 芯片首次集體亮相</strong>：Mate 90 / Pro 用麒麟 9030 / 9035；Pro Max 用麒麟 9050 系列；RS 非凡大師用麒麟 9050 Pro。<span class="tag t-verified">已印證</span></li>
+  <li class="done"><span class="tlk">10-04</span>余承東發布視頻：華為已在手機、AI、通用計算、網絡、智能汽車等領域<strong>設計並量產 381 款 τ 芯片</strong>（時間跨度 2020-05 至 2026-05）。<span class="tag t-verified">已印證</span></li>
+</ul>
+
+<h2>一｜論文的三次躍遷：從「路線圖」到「拆解機理」</h2>
+
+<p>韜定律不是一篇論文，是<strong>三個階段的三篇</strong>。理解這個演進，比讀任何一篇單獨的內容都重要——因為它顯示華為在<em>逐步鎖定戰場</em>。</p>
+
+<table>
+  <thead><tr><th>版本</th><th>時間</th><th>性質</th><th>核心增量</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>V1</strong>《A Time Scaling Theory for Multi-Layer Electronic Systems》</td>
+      <td class="num">2026-05-25<br>ISCAS 2026</td>
+      <td>路線圖</td>
+      <td>提出以「時間縮微」替代「幾何縮微」；四層（器件／電路／芯片／系統）協同壓縮 τ；命名 LogicFolding。<strong>幾乎沒談散熱。</strong></td>
+    </tr>
+    <tr>
+      <td><strong>V2</strong> 修訂版（八章結構）</td>
+      <td class="num">2026-07-03/04</td>
+      <td>施工報告</td>
+      <td>首次公開<strong>矽後實測數據</strong>（等性能對比）；提出<strong>「齒比 Gear Ratio」</strong>概念；首次系統展示全棧技術棧（Unified Bus + Hi-ONE + 3D Folding）；<strong>新增散熱章節</strong>。</td>
+    </tr>
+    <tr>
+      <td><strong>V3</strong>《Huawei's τ Chip Was Supposed to Melt?》</td>
+      <td class="num">2026-09-04</td>
+      <td>拆解機理</td>
+      <td>不再「曬成績單」，改為<strong>拆解物理機制</strong>：證明功耗主要花在「搬運」而非「計算」。正面回應散熱質疑，並<strong>主動披露一個失敗案例（DSP）</strong>。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>V3 的核心論證：晶片的大部分電，花在「通勤」而不是「伏案工作」</h3>
+
+<p>這是全篇最漂亮的一步。動態功耗的教科書式子是 <code>P = α · C · V² · f</code>，其中 <code>C</code>（電容）這一項，批評者下意識以為主要來自晶體管；但在先進節點上，<strong>它主要來自導線</strong>。</p>
+
+<div class="formula">
+  <div class="fl">V3 的論證鏈</div>
+  <p>① 功耗 ≈ 90% 來自動態功耗。</p>
+  <p>② 動態功耗有兩種花法：<strong>開關</strong>（翻轉閘極＝真正的工作）與<strong>搬運</strong>（為長導線充放電＝通勤）。</p>
+  <p>③ 在現代 SoC 模組中，<strong>導線（搬運）經常比邏輯閘（計算）更耗能</strong>；在大型 AI 集群中，<strong>超過 80% 的能量用於搬運數據</strong>，不是計算。</p>
+  <p>④ 邏輯折疊做的事，是<strong>讓每個人的家離辦公室更近</strong>——把數百微米的水平導線，換成幾微米的垂直跳轉。</p>
+  <p>⑤ 所以「堆得更密必然更熱」的直覺<strong>反了</strong>：批評者只數了邏輯閘（伏案工作），但主導項是通勤。</p>
+</div>
+
+<h4>實測到底省了多少</h4>
+<table>
+  <thead><tr><th>模組</th><th>等性能下的功耗變化</th><th>機制細節</th></tr></thead>
+  <tbody>
+    <tr><td><strong>NPU</strong></td><td class="num"><strong>−66%</strong></td><td>同樣達到 29 TOPS 時，時鐘頻率可降 63%，電壓從 0.85V 降至 0.55V；<strong>功率密度大降 73%</strong></td></tr>
+    <tr><td><strong>GPU</strong></td><td class="num"><strong>−58%</strong></td><td>以比前代低 200mV 的電壓達到同樣 61FPS</td></tr>
+    <tr><td><strong>CPU 性能核</strong></td><td class="num"><strong>−41%</strong></td><td>等性能點下電壓 1.1V → 0.9V</td></tr>
+    <tr><td><strong>DSP</strong></td><td class="num">−25%<br><em>（但功率密度 +24%）</em></td><td><strong>論文主動披露的例外</strong>：折疊讓面積縮小 40%，快於功耗下降，於是功率密度反而上升</td></tr>
+  </tbody>
+</table>
+<p class="src">來源：何庭波 V2／V3 論文，經多家媒體完整翻譯轉述。<span class="tag t-official">官方口徑</span></p>
+
+<div class="callout teal">
+  <div class="ct">這一點值得單獨記住：論文的誠實度</div>
+  <p>DSP 那條「−25% 功耗、但功率密度 +24%」，是<strong>主動披露的失敗案例</strong>。論文沒有藏起來，反而用它引出結論：<strong>「密度是設計結果，不是宿命。」</strong>第二代折疊（麒麟 2027）已解決——功率密度低於原平面結構，同時總功耗降 47%。</p>
+  <p>對一份「被指為學術包裝」的論文來說，願不願意公開反例，是判斷其嚴肅程度的有效指標。</p>
+</div>
+
+<h3>「齒比」：V2 留下的最重要一把尺</h3>
+<p>V2 引入的 <strong>齒比（Gear Ratio）</strong>，定義為「混合鍵合間距 ÷ 晶片頂層金屬線距」。它回答的是：<em>3D 堆疊的「縫合密度」夠不夠？</em></p>
+<ul>
+  <li><strong>齒比 &gt; 3</strong>：只能在宏塊級做離散優化，顆粒度粗糙，收益有限</li>
+  <li><strong>齒比 &lt; 3</strong>：可做到<strong>單元級</strong>的連續優化，設計自由度大幅提升</li>
+  <li><strong>齒比 → 1</strong>：連接密度與芯片內部線路密度持平，折疊優勢才能完全發揮</li>
+</ul>
+<p>麒麟 2026 的鍵合間距 1.5μm、頂層金屬約 720nm，<strong>齒比 ≈ 2.1，已進入 &lt;3 的有效區間</strong>。三年目標是匹配 720nm（齒比 → 1）。<span class="tag t-official">官方口徑</span></p>
+
+<h4>一句關鍵的自我定性</h4>
+<div class="callout purple">
+  <p>論文原文：<em>「我們把混合鍵合視為<strong>晶圓級、跨層的器件工藝步驟，而不是封裝步驟</strong>。」</em></p>
+  <p>這直接回答了上一輪那個問題——<strong>「封裝前道化」到什麼程度？</strong>華為自己的答案比外界更激進：它根本<strong>不把這件事歸類為封裝</strong>。論文還補了一句對照：晶圓對晶圓鍵合來自晶圓廠的晶圓處理世界（光刻設備早已能把套刻誤差控制在數奈米），而芯片對晶圓鍵合是「拾取和放置」，精度起點較低，「即使經過多年收緊，仍停留在微米級」。</p>
+  <p>這是一記明確的技術路線宣示：<strong>W2W 才是正統，D2W 是旁支。</strong></p>
+</div>
+
+<h2>二｜極客灣的切片：從 PPT 到實錘</h2>
+
+<p>這是本輪最有份量的一段。極客灣用切片機切開量產中的麒麟 9050 Pro，做了 3D 重建。結果如下——<strong>論文寫什麼，矽片上就是什麼</strong>：</p>
+
+<table>
+  <thead><tr><th>項目</th><th>華為論文</th><th>極客灣實測</th><th>吻合度</th></tr></thead>
+  <tbody>
+    <tr><td>混合鍵合間距</td><td class="num">1.5 μm</td><td class="num">1.5 μm</td><td><span class="tag t-verified">吻合</span></td></tr>
+    <tr><td>TSV 硅通孔數量</td><td class="num">論文中推測約 8 萬</td><td class="num">約 8 萬</td><td><span class="tag t-verified">吻合</span></td></tr>
+    <tr><td>垂直互連總數</td><td class="num">5000 萬個<br>（10–15% 傳信號）</td><td class="num">約 5000 萬個<br>（約 500 萬傳信號）</td><td><span class="tag t-verified">吻合</span></td></tr>
+    <tr><td>跨 die 帶寬</td><td class="num">125 TB/s</td><td class="num">125 TB/s</td><td><span class="tag t-verified">吻合</span></td></tr>
+    <tr><td>關鍵路徑時延</td><td class="num">−30%</td><td class="num">−30%</td><td><span class="tag t-verified">吻合</span></td></tr>
+    <tr><td>緩衝器數量</td><td class="num">−55%</td><td class="num">對上</td><td><span class="tag t-verified">吻合</span></td></tr>
+    <tr><td>雙層各 die 面積</td><td class="num">—</td><td class="num">各約 120.65 mm²</td><td>前代 9030S 為 122mm²</td></tr>
+  </tbody>
+</table>
+
+<h3>三個此前沒人知道的結構細節</h3>
+
+<ol>
+  <li><strong>兩顆裸片用不同工藝節點——業內首次。</strong>邏輯 die 用中芯 <strong>N+3</strong>，SRAM die 用 <strong>N+2</strong>。<span class="tag t-indirect">間接</span>（極客灣指認，華為與中芯均未確認）這意味著<strong>堆疊解鎖了一個新自由度</strong>：不同功能的矽層可以用不同節點、不同成本去製造。這在平面時代是做不到的。</li>
+  <li><strong>不是「上層 CPU、下層 GPU」的粗暴分層。</strong>而是<strong>每個核心都被橫切成兩半</strong>：大核的執行單元（整數／浮點／Load &amp; Store）留在上層，L1／L2 快取放到下層，<strong>快取正好落在 Load &amp; Store 的正下方</strong>，透過銅-銅鍵合直連。GPU、ISP、NPU、Modem 全部採用同一策略。</li>
+  <li><strong>分層判準是「熱」與「製程敏感度」。</strong>快取、I/O、PLL 這類<em>發熱少、對製程不敏感</em>的模組放下層；高密度高發熱的運算單元放上層（散熱更好）。整顆 SoC 因此被夾在兩層矽之間，不直接接觸封裝基板。</li>
+</ol>
+
+<div class="grid2">
+  <div class="card"><div class="k">兩片矽面積合計</div><div class="v">&gt;240 mm²</div><div class="n">比上代（約 140mm²）多約 70%，但佔位反而更小</div></div>
+  <div class="card"><div class="k">TSV 禁布區代價</div><div class="v">約 8%</div><div class="n">佔底層裸片可用面積</div></div>
+  <div class="card"><div class="k">晶體管密度</div><div class="v">2.38 億/mm²</div><div class="n">155 → 238 MTr/mm²</div></div>
+  <div class="card"><div class="k">路線圖</div><div class="v">1 μm</div><div class="n">麒麟 2027 矽片已達 1μm、互連破 1 億</div></div>
+</div>
+
+<div class="callout red">
+  <div class="ct">⚠️ 這裡有一個必須校正的口徑（本專案第五例）</div>
+  <p>「晶體管密度提升 55%」這個數字，在不同來源會變成 <strong>+55% / +53.5% / +28%</strong>。原因有三層，必須分開看：</p>
+  <ul>
+    <li><strong>+55% vs +53.5%</strong>：論文摘要寫 55%，正文原始數據 (238−155)/155 = 53.5%。差異來自密度公式是否計入 <strong>68% 的 SoC 面積利用率</strong>。</li>
+    <li><strong>238 MTr/mm² 是「雙層結構的合計密度」，不是單個 die 的密度。</strong>有分析明確指出這一點。把雙層密度拿去跟單層晶片比，會系統性高估。</li>
+    <li><strong>+28%</strong> 這個數字（部分外媒採用）與前兩者基準不同，是另一種計算法。</li>
+  </ul>
+  <p><strong>結論：引用時必須註明「雙層合計」還是「單層等效」。</strong>這是本專案第五次遇到同一種病——同一個數字，不同口徑，足以改變判斷。</p>
+</div>
+
+<h2>三｜實測能效：第一個證偽測試的結果</h2>
+
+<p>上一輪我列過「短期觀察點：真機拆解能否復現 66%／58%／41% 的功耗降幅」。答案是——<strong>拆解復現了結構，實測部分復現了收益，但收益的邊界條件很明確</strong>。</p>
+
+<h4>遊戲實測（Mate 90 Pro Max / 麒麟 9050 Pro）</h4>
+<table>
+  <thead><tr><th>遊戲</th><th>設定</th><th>平均幀率</th><th>整機功耗</th><th>溫度</th></tr></thead>
+  <tbody>
+    <tr><td>《原神》</td><td>890P</td><td class="num">穩定 60 fps</td><td class="num">約 4.2 W</td><td class="num">45.4–46.1 ℃</td></tr>
+    <tr><td>《王者榮耀》</td><td>—</td><td class="num">119.9 fps</td><td class="num">約 3.2 W</td><td>—</td></tr>
+    <tr><td>《鳴潮》</td><td>648P</td><td class="num">49.9–50 fps</td><td class="num">6.3–8.6 W</td><td class="num">46.0–47.2 ℃</td></tr>
+    <tr><td>《異環》</td><td>—</td><td class="num">53 fps</td><td class="num">約 6.8 W</td><td>—</td></tr>
+  </tbody>
+</table>
+<p class="src">來源：極客灣、數碼閒聊站實測，經多家媒體轉述。<span class="tag t-verified">已印證</span>（不同測試條件下數值有出入，已並列）</p>
+
+<p><strong>能效對標結果</strong>：《原神》890P 滿幀 4.2W 的成績，<strong>優於部分驍龍 8 Elite Gen5 機型，接近 iPhone 17 Pro Max（A19 Pro）與驍龍 8 Elite Extreme Gen6</strong>。<span class="tag t-verified">已印證</span>續航 6800mAh，5G 續航測試 <strong>9 小時 56 分</strong>，比前代 Mate 80 Pro Max 多一個半小時。</p>
+
+<div class="callout amber">
+  <div class="ct">但這三個限制必須同時寫出來</div>
+  <ol>
+    <li><strong>能效優勢在「原生鴻蒙遊戲」最明顯；走兼容層的遊戲，功耗優勢明顯縮小。</strong>這意味著部分收益來自軟硬協同，而非純矽片能力。 <span class="tag t-verified">已印證</span></li>
+    <li><strong>峰值性能仍未追平。</strong>Geekbench 7 單核 1813 / 多核 8159，單核落後天璣 9400（2520）約 28%、A17 Pro（2725）約 33%。<em>（另有轉述版本為 1317 / 5381，口徑不一，已在報告末尾註明）</em></li>
+    <li><strong>長期熱可靠性尚未建立。</strong>目前只有少數評測者的短期測試，3D 堆疊的長期熱衰減需要時間才能驗證。</li>
+  </ol>
+</div>
+
+<h4>橫向對照</h4>
+<table>
+  <thead><tr><th>晶片</th><th>GB7 單核</th><th>GB7 多核</th><th>3DMark Steel Nomad Light</th></tr></thead>
+  <tbody>
+    <tr><td>Apple A17 Pro</td><td class="num">2725</td><td class="num">7784</td><td>—</td></tr>
+    <tr><td>聯發科 天璣 9400</td><td class="num">2520</td><td class="num">8571</td><td>—</td></tr>
+    <tr><td>驍龍 8 Gen 3</td><td class="num">1987</td><td class="num">7126</td><td class="num">1676（OnePlus 12）</td></tr>
+    <tr><td><strong>麒麟 9050 Pro</strong></td><td class="num"><strong>1813</strong></td><td class="num"><strong>8159</strong></td><td class="num"><strong>1378</strong>（Mate XT2）</td></tr>
+    <tr><td>麒麟 9030 Pro（前代）</td><td class="num">1596</td><td class="num">6802</td><td class="num">998（Mate X7）</td></tr>
+  </tbody>
+</table>
+<p class="src">極客灣使用鴻蒙原生版 Geekbench 7。<span class="tag t-verified">已印證</span>注意：<strong>多核 8159 已超越驍龍 8 Gen 3（+14%）、僅落後天璣 9400 約 5%；但單核落後驍龍 8 Gen 3 約 9%。</strong>這個「多核接近、單核落後」的形狀，正是「架構取勝、製程受限」的指紋——多核吃的是核心數與調度，單核吃的是頻率天花板。</p>
+
+<div class="formula">
+  <div class="fl">本節判別式</div>
+  <p><strong>能效追平成立</strong>：多款主流遊戲實測功耗已進旗艦第一梯隊 → <strong>已成立</strong>。</p>
+  <p><strong>峰值追平未成立</strong>：單核仍落後主流旗艦 28–33%，且 <code>GB7 單核 1813</code> 對應的是 2021–2022 年的驍龍水準。</p>
+  <p><strong>下一步觀察</strong>：麒麟 2027（矽片已達 1μm 間距、頻率目標 3.39GHz）能否把單核推進到 2200+ 區間。若不能，則「架構取勝」路線的天花板就是「能效贏、單核不贏」。</p>
+</div>
+
+<h2>四｜AI 算力側：昇騰 960 提前三個季度</h2>
+
+<p>如果說麒麟是韜定律的「樣板間」，昇騰才是它的「主戰場」。全聯接大會 2026 給出的信息量很大。</p>
+
+<h4>發布與商用狀態</h4>
+<ul>
+  <li><strong>昇騰 910C 超節點</strong>：已部署<strong>超 1000 套</strong>，應用於互聯網、運營商、金融、教育、醫療、交通、製造等行業。<span class="tag t-verified">已印證</span></li>
+  <li><strong>昇騰 950 超節點</strong>：<strong>已規模商用</strong>。基於靈衢互聯協議實現 <strong>1024 卡</strong> NPU 高速互聯。2026 WAIC 期間首次真機亮相。<span class="tag t-verified">已印證</span></li>
+  <li><strong>昇騰 960 超節點（新發布）</strong>：<strong>全球首個採用 NPO（Near-Packaged Optics）光引擎</strong>的超節點；正交架構 + 全液冷；基於靈衢實現內存統一編址，可擴展至 <strong>4096 卡</strong>。<span class="tag t-verified">已印證</span></li>
+  <li><strong>昇騰 960 芯片</strong>：研發進度<strong>超出預期，性能倍增</strong>。960DT 比原計劃<strong>提前三個季度</strong>（2027 Q1 就緒）；960PR 提前一個季度（2027 Q3 就緒）。<span class="tag t-verified">已印證</span></li>
+</ul>
+
+<h4>路線圖</h4>
+<table>
+  <thead><tr><th>年份</th><th>芯片</th><th>節奏</th></tr></thead>
+  <tbody>
+    <tr><td>2026</td><td>昇騰 950 系列（已規模商用）</td><td rowspan="4"><strong>一年一代</strong>，依託韜定律實現算力規格翻倍；訪存帶寬、訪存容量、互聯帶寬同步大幅提升</td></tr>
+    <tr><td>2027</td><td>昇騰 960（DT 於 Q1、PR 於 Q3 就緒）</td></tr>
+    <tr><td>2028</td><td>昇騰 970</td></tr>
+    <tr><td>2029</td><td>昇騰 980</td></tr>
+    <tr><td>2030 前後</td><td>昇騰 990</td><td>按計畫<strong>首次引入邏輯折疊</strong></td></tr>
+  </tbody>
+</table>
+
+<h4>一個最有說服力的數字</h4>
+<div class="callout teal">
+  <p>汪濤引用華為馬爾科夫實驗室仿真：<strong>由 4K 超節點組成的 10 萬卡集群，相比由 8 卡伺服器組成的 10 萬卡集群，MFU（模型浮點算力利用率）提升 2.75 倍。</strong><span class="tag t-official">官方口徑</span></p>
+  <p>背景數字：傳統伺服器架構下，<strong>集群內通信代價超過訓練時間的 40%</strong>，嚴重制約 MFU。</p>
+  <p><strong>這個數字才是韜定律在 AI 側的真正意義</strong>——不是單卡有多快，而是把「搬運的稅」降下來。與 V3 論文那個「80% 能量花在搬運」的論證，是同一個邏輯在系統層的放大。</p>
+</div>
+
+<h4>V2 論文披露的系統層三件套</h4>
+<table>
+  <thead><tr><th>技術</th><th>作用</th><th>關鍵數字</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Unified Bus 統一總線</strong></td><td>用單一協議替代所有協議轉換，實現「System-as-One-Chip」</td><td>跨節點延遲從數十微秒降至約 <strong>100 奈秒（降約 500 倍）</strong></td></tr>
+    <tr><td><strong>Hi-ONE 近封裝光引擎</strong></td><td>光電協同互連</td><td>單模組 <strong>8 Tb/s</strong>；SerDes 距離 100cm → 5cm；互聯距離由 &lt;1m 擴至 <strong>100m</strong></td></tr>
+    <tr><td><strong>3D Folding</strong></td><td>解「N² vs N 困境」：算力按面積（N²）增長，但內存／互連／供電按周長（N）增長</td><td>2030 前用芯粒 + 2.5D 扇出；2030 前後昇騰 990 引入邏輯折疊；2035 願景：集成度提升 <strong>100 倍以上</strong></td></tr>
+  </tbody>
+</table>
+<p class="src">來源：何庭波 V2 論文，經系統性解讀。<span class="tag t-official">官方口徑</span></p>
+
+<div class="callout purple">
+  <div class="ct">Hi-ONE 的設計哲學最值得玩味</div>
+  <p>它<strong>放棄重型 DSP</strong>，採用線性方案，<strong>允許協議層容忍放寬的誤碼率</strong>——在物理層做出「不完美」的妥協，換取整體系統延遲的大幅降低，再由協議層兜底糾錯。</p>
+  <p>這是「τ = f(器件, 電路, 芯片, 系統)」精神最純粹的體現：<strong>跨層權衡，而不是單層最優。</strong>它也是對「韜定律只是包裝」這個指控最有力的反駁——因為單看任何一層，這個決策都是「變差」的。</p>
+</div>
+
+<h2>五｜行業的分岔：主流路線在做什麼</h2>
+
+<p>要判斷韜定律的位置，必須知道它<strong>沒有做什麼</strong>。2026 年的行業主線，其實是三條並行路線。</p>
+
+<h3>路線一：繼續縮小（製程微縮）</h3>
+<p>2nm 世代的核心是兩個變化：<strong>GAA（環繞閘極）</strong>與<strong>背面供電</strong>。</p>
+<table>
+  <thead><tr><th>廠商</th><th>節點</th><th>GAA</th><th>背面供電</th><th>狀態</th></tr></thead>
+  <tbody>
+    <tr><td>英特爾</td><td>18A</td><td>RibbonFET</td><td><strong>PowerVia（內建）</strong></td><td>首個同時具備兩者並出貨（Panther Lake）</td></tr>
+    <tr><td>台積電</td><td>N2</td><td>nanosheet</td><td>無（待 A16 的 Super Power Rail）</td><td>2025 年底投產；2026 Q2 已佔晶圓收入 3%</td></tr>
+    <tr><td>三星</td><td>SF2</td><td>MBCFET</td><td>SF2Z 變體，約 2027</td><td>首個 GAA，但歷來良率挑戰大</td></tr>
+    <tr><td>Rapidus（日本）</td><td>2nm 級</td><td>—</td><td>—</td><td>目標 2027；良率與生態仍是問號</td></tr>
+  </tbody>
+</table>
+<p class="src">來源：多家行業分析。<span class="tag t-verified">已印證</span>注意一個行業共識：<strong>節點名稱已不再是物理尺寸</strong>，而是「世代標籤」。真正該問的是密度、頻率、能效、良率與成本。</p>
+
+<h3>路線二：堆疊（3D 集成 / 混合鍵合）——這裡出現了最重要的分岔</h3>
+
+<p>混合鍵合有兩條應用線，而 2026 年它們的<b>時間表走向了相反方向</b>。</p>
+
+<h4>邏輯側：已經量產</h4>
+<ul>
+  <li><strong>華為麒麟 2026</strong>：1.5μm 間距、量產中，用 40nm 級設備實現 <span class="tag t-verified">已印證</span></li>
+  <li><strong>台積電 SoIC</strong>：間距從 2023 年的 9μm 推進至 <strong>6μm 量產</strong>，規劃 2029 年達 4.5μm <span class="tag t-verified">已印證</span></li>
+  <li><strong>英特爾 Foveros Direct</strong>：目前約 9μm，已隨 Clearwater Forest 伺服器處理器量產 <span class="tag t-verified">已印證</span></li>
+  <li><strong>研究側標杆</strong>：應用材料在 ECTC 首次演示 <strong>450nm</strong> 節距銅-銅混合鍵合，在 2000 萬條互連上做到 98% 良率；imec 與 EVG 演示 200nm 晶圓對晶圓節距，鍵合後套刻優於 40nm <span class="tag t-verified">已印證</span></li>
+</ul>
+
+<div class="callout amber">
+  <div class="ct">關於「華為 1.5μm vs 台積電 6μm」這個反差</div>
+  <p>表面看很震撼：華為已量產 1.5μm，台積電 SoIC 量產是 6μm、路線圖 2029 年才到 4.5μm，英特爾還是 9μm。</p>
+  <p><strong>但直接比較是不成立的</strong>，至少有三個理由，我標為推導：</p>
+  <ul>
+    <li><strong>應用場景不同</strong>：SoIC 服務的是大面積、高功率的邏輯 die 堆疊（伺服器／AI），間距受熱與功率約束；麒麟是中等面積、手機功耗場景。</li>
+    <li><strong>間距不是唯一指標</strong>：有意義的是「單位面積的有效互連數」。面對面混合鍵合可達約 <strong>14,000 個信號連接 /mm²</strong>，而基於 TSV 的面對面到背面堆疊約 <strong>1,500 個 /mm²</strong>——但這仍是平均值，不同設計差異極大。</li>
+    <li><strong>良率與規模未披露</strong>：論文稱「借助智能冗餘，有效良率接近 100%」，但那是設計側的說法。<span class="tag t-official">官方口徑</span>真正的量產良率、成本、產能爬坡速度，均未公開。</li>
+  </ul>
+  <p><strong>更誠實的表述是</strong>：華為在「手機 SoC 的邏輯折疊」這個細分場景上，把鍵合間距推進到了業界量產的最前沿；但這不等於它在混合鍵合的整體工程能力上超越了台積電。<strong>連轉述此事的媒體自己都加了一句：「華為的數據來自自家論文，橫向比較需要謹慎。」</strong></p>
+</div>
+
+<h4>記憶體側：時間表被<b>推遲</b>了——這是本輪最反直覺的發現</h4>
+
+<div class="callout red">
+  <div class="ct">上一輪我判斷「HBM 是混合鍵合最大的出海口」，這一輪被修正</div>
+  <table style="margin:14px 0 12px;">
+    <thead><tr><th>事實</th><th>內容</th></tr></thead>
+    <tbody>
+      <tr><td>JEDEC 高度限制</td><td>HBM3E <strong>720μm</strong> → HBM4 <strong>775μm</strong>；正審查提案提高到約 <strong>900μm</strong>（HBM4E 起），HBM5 甚至討論 <strong>1000μm</strong>（20 層）</td></tr>
+      <tr><td>SK 海力士（Hot Chips, 2026-08）</td><td><strong>HBM4E 不會用混合鍵合，最早要到 HBM5</strong>；NVIDIA Rubin 世代前繼續用 MR-MUF</td></tr>
+      <tr><td>三星</td><td>最積極：稱混合銅鍵合可支撐 16 層以上，已在 HBM4E 設計中展示；用 BESI 設備開發</td></tr>
+      <tr><td>美光</td><td>用 TC-NCF，未給混合鍵合公開時間表</td></tr>
+      <tr><td><strong>結論</strong></td><td><strong>首批大規模混合鍵合 HBM 量產，看起來是 2028–2030 年的事</strong>（最早綁定 16 層 HBM4E，更可能 HBM5）</td></tr>
+    </tbody>
+  </table>
+  <p><strong>為什麼被推遲？</strong>兩個原因：① JEDEC 放寬了高度限制，讓廠商用傳統凸塊也能做 16 層 HBM4；② 記憶體廠把 die 面積做大，而不是疊更多層。兩者都降低了切換到混合鍵合的壓力。</p>
+  <p><strong>這對本專案意味著什麼？</strong>上一輪我把「混合鍵合」列為閘門一，並把 HBM 列為它的下游匯流口。現在時序要修正：<strong>混合鍵合的規模化紅利，在 AI 記憶體側要等到 2028–2030；而華為在邏輯側已經先把這條路走通了。</strong>它不是「等著 HBM 起來」，而是<strong>自己造了一個需求</strong>。</p>
+</div>
+
+<h3>路線三：系統級互連（超節點 + 光互連）</h3>
+<ul>
+  <li><strong>CPO / 光互連的共識正在形成</strong>：黃仁勳公開表示傳統銅線互連已觸及物理極限，光學互聯是下一代 AI 算力基建的唯一突破。<span class="tag t-indirect">間接</span></li>
+  <li><strong>NPO 成為新關鍵詞</strong>：華為昇騰 960 是全球首個採用 NPO 光引擎的超節點。沃格光電董事長則指出，<strong>NPO 技術路徑清晰，2027 年底可望導入量產；CPO 真正規模化要到 2029–2030</strong>。<span class="tag t-verified">已印證</span></li>
+  <li><strong>玻璃基板</strong>：台積電 CoPoS 預計 2027 年小試、<strong>2030 年規模商用</strong>；三星推 3.3D RDL 無中介層封裝；英特爾 EMIB 計畫 2027 年落地谷歌 TPU v9。<span class="tag t-indirect">間接</span></li>
+</ul>
+
+<h2>六｜芯片行業的關係與發展：三條線怎麼匯</h2>
+
+<p>把上面的材料收攏，會看到一個清晰的結構——<strong>產業正在從「一條主線」變成「三條並行線」，而三條線的成熟度完全不同。</strong></p>
+
+<table>
+  <thead><tr><th>路線</th><th>核心問題</th><th>成熟度（2026-10）</th><th>中國的位置</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>製程微縮</strong><br>（GAA + 背面供電）</td>
+      <td>把晶體管做更小</td>
+      <td>2nm 剛量產，台積電領先</td>
+      <td>落後 3–4 代；<strong>但成熟製程吃得很飽</strong></td>
+    </tr>
+    <tr>
+      <td><strong>3D 堆疊 / 混合鍵合</strong></td>
+      <td>把矽層疊起來，縮短搬運距離</td>
+      <td>邏輯側已量產；<strong>記憶體側推遲到 2028–2030</strong></td>
+      <td><strong>邏輯側已到最前沿</strong>（華為 1.5μm 量產）</td>
+    </tr>
+    <tr>
+      <td><strong>系統級互連</strong><br>（超節點 + 光互連）</td>
+      <td>把集群變成一台電腦</td>
+      <td>超節點已規模商用；光互連 2027 起量</td>
+      <td><strong>差異化最明顯的一條</strong>（靈衢 + NPO）</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout teal">
+  <div class="ct">一句話總結三條線的關係</div>
+  <p><strong>製程微縮遇到牆 → 價值外溢到堆疊 → 堆疊把「搬運」的稅降下來 → 但單機再快也不夠，於是要把系統也折疊成一台電腦。</strong></p>
+  <p>韜定律不是第三條線的發明者，它是<strong>把後兩條線用「τ」這一個變數統一了</strong>——從器件到集群，都在壓縮同一個東西：延遲。這是它理論上最漂亮的地方，也是它最容易被誤讀的地方（因為聽起來太像「什麼都包」）。</p>
+</div>
+
+<h3>中國的位置：兩個數據同時存在</h3>
+
+<h4>① 製程側：落後，但吃得很飽</h4>
+<table>
+  <thead><tr><th>指標</th><th>數值</th></tr></thead>
+  <tbody>
+    <tr><td>2026 H1 營收</td><td class="num">386.35 億元，+19.44%</td></tr>
+    <tr><td>2026 H1 歸母淨利</td><td class="num">44.67 億元，<strong>+94.16%</strong></td></tr>
+    <tr><td>2026 Q3 指引</td><td>收入環比 +2%~4%；毛利率 26%~28%（H1 為 23.2%）</td></tr>
+    <tr><td>產能利用率</td><td class="num">維持約 95%</td></tr>
+    <tr><td>12 吋晶圓收入占比</td><td class="num">78.2%</td></tr>
+    <tr><td>先進製程</td><td>N+2（等效 7nm）小批量試產，良率突破 90%；計畫 2027 年將 7nm 及以下產能提升至 <strong>8 萬片/月</strong></td></tr>
+    <tr><td>與台積電差距</td><td>製程節點落後約 <strong>3–4 代</strong></td></tr>
+  </tbody>
+</table>
+<p class="src">來源：中芯國際財報與業績說明會；高盛研報。<span class="tag t-verified">已印證</span></p>
+
+<p>有一個容易被忽略的事實：<strong>AI 熱潮的大部分配套芯片（伺服器、光模塊、電源管理）用的其實是成熟製程</strong>。中芯的增長正是「成熟製程 + 12 吋 + 汽車工控 + AI 配套」共同貢獻，不是單靠一條 AI 先進線。2026 Q2 中芯按營收規模位列全球晶圓代工前三，<strong>環比增速 20%，居全球十大代工廠之首</strong>（行業合計為 11.5%）。<span class="tag t-verified">已印證</span></p>
+
+<div class="callout red">
+  <div class="ct">⚠️ 第六個口徑陷阱：中芯「最先進製程」到底是多少？</div>
+  <p>同一週內可以查到三種說法：</p>
+  <ul>
+    <li><strong>「已量產最先進為 14nm，N+2 小批量試產」</strong>——AI 知識庫口徑</li>
+    <li><strong>「N+2 良率已達商業化量產水準（約 90–95%）」</strong>——另一口徑</li>
+    <li><strong>極客灣拆解指認麒麟 9050 Pro 的邏輯 die 用 N+3、SRAM die 用 N+2</strong>——若成立，則中芯的先進產能至少已支撐起旗艦手機 SoC 的量產</li>
+  </ul>
+  <p>三者互相矛盾。我的判斷（標為<strong>推導</strong>）：<strong>公開的「節點名稱」已嚴重滯後於實際出貨能力</strong>——因為在管製語境下，披露節點本身就是敏感資訊。所以「中芯有幾奈米」這個問題，正確的問法應該是「它為哪些客戶、以什麼良率、交付了多少片」。<strong>看晶片拆解，比看節點標籤可靠。</strong></p>
+</div>
+
+<h4>② 堆疊側：華為已經把一個「還沒到來的市場」自己造出來了</h4>
+<p>這是本報告最重要的觀察。原本的產業劇本是：<em>混合鍵合的需求由 HBM 帶動 → HBM4E/HBM5 在 2027–2030 導入 → 設備與材料跟著起量。</em></p>
+<p>但華為走了一條<strong>不依賴 HBM 的路</strong>：它用混合鍵合做<strong>邏輯折疊</strong>（CPU 的快取疊在執行單元下、SoC 的兩層矽互疊），在 2026 年就量產了。這意味著：</p>
+<ul>
+  <li><strong>混合鍵合設備的國產化，有了一個不依賴記憶體週期的練兵場。</strong>拓荊的 W2W 設備已在量產訂單中迭代，而它服務的正是這類三維集成場景。</li>
+  <li><strong>但這也解釋了為什麼 D2W 落後沒那麼致命</strong>——論文明確說 W2W 才是正統（「我們把混合鍵合視為晶圓級、跨層的器件工藝步驟」），D2W 是「拾取和放置」，精度起點低。<strong>而中國在 W2W 已有量產實績。</strong></li>
+</ul>
+
+<h4>③ 系統側：這是唯一一條中國有「原創定義權」的路</h4>
+<p>靈衢總線、超節點、NPO 光引擎——這些不是追趕，是<strong>在別人還沒形成標準的地方先定義了標準</strong>。昇騰 910C 超節點部署超 1000 套、950 超節點規模商用、960 超節點 4096 卡可擴展，這是實打實的商用規模。<span class="tag t-verified">已印證</span></p>
+
+<h3>散熱：一條被低估的產業線</h3>
+<p>V3 論文解決了「堆疊會不會熔化」的質疑，但沒有消滅散熱需求——它只是把問題<strong>從晶片設計端部分轉移到了系統端</strong>。</p>
+<ul>
+  <li><strong>移動端</strong>（麒麟）：架構優化後功率密度可控（僅比基線高約 5.6%），不需強制上液冷。<span class="tag t-official">官方口徑</span></li>
+  <li><strong>AI 高密度堆疊</strong>：論文路線圖明確，未來多層邏輯折疊 AI 晶片<strong>熱流密度會大幅抬升，液冷仍是必需基礎設施</strong>。</li>
+  <li><strong>CVD 金剛石散熱</strong>：有券商分析稱華為採用「CVD 金剛石散熱層 + 微米級液冷通道」的三明治結構，可支撐約 <strong>300 W/cm²</strong>（傳統被動散熱約 100 W/cm² 的 3 倍）。<span class="tag t-indirect">間接</span>（來源為券商轉述，論文原文<strong>未披露</strong>具體散熱材料方案）</li>
+</ul>
+
+<div class="callout amber">
+  <div class="ct">關於「液冷不重要了」的說法——這是誤讀</div>
+  <p>V2/V3 論文發布後，市場出現「韜定律證明液冷不重要」的傳言。經核對原文：<strong>論文從未得出此結論。</strong>它區分了兩個層級——<strong>晶片內部熱優化</strong>（熱感知佈局，降低發熱源頭）與<strong>整機機櫃液冷</strong>（系統散熱基礎設施）；並明確承認散熱仍是硬約束，層數繼續提高時熱約束會限制可折疊電路的規模。<span class="tag t-verified">已印證</span></p>
+  <p>這是本專案第六次遇到「同一份材料被斷章取義」的情形——把移動端的結論外推到 AI 伺服器，是最常見的誤讀方式。</p>
+</div>
+
+<h2>七｜把這一個月壓成五句話</h2>
+
+<div class="verdict">
+<p><strong>1. 韜定律完成了它的「達爾文測試」。</strong>第三方切片證實了論文的硬體描述，這使它從「廠商敘事」升格為「可複核的工程事實」。這是本專案追蹤至今最重要的一次狀態變化。</p>
+<p><strong>2. 但它證明的邊界很窄：能效贏，峰值不贏。</strong>多核已接近天璣 9400（僅差 5%），單核仍落後主流旗艦 28–33%——這個「多核接近、單核落後」的形狀，正是製程受限、架構取勝的指紋。</p>
+<p><strong>3. 混合鍵合的產業時鐘被撥慢了。</strong>SK 海力士明確說 HBM4E 不用混合鍵合、最早 HBM5，JEDEC 又放寬了高度限制。首批大規模混合鍵合 HBM 量產變成 2028–2030 的事。</p>
+<p><strong>4. 因此華為在邏輯側的領先，是「自己造了一個需求」。</strong>它沒有等 HBM 把混合鍵合的市場打開——它用邏輯折疊先在手機 SoC 上量產了。這也解釋了為什麼「D2W 落後」沒有想像中致命：論文自己說 W2W 才是正統，而中國在 W2W 已有量產實績。</p>
+<p><strong>5. 三條技術路線裡，中國在「製程微縮」是追趕、「3D 堆疊」是並跑、「系統級互連」是原創定義。</strong>後兩條恰好都不依賴 EUV，也不依賴最先進的單層製程。</p>
+</div>
+
+<h2>八｜留給下一輪的三個觀察點</h2>
+
+<ol>
+  <li><strong>麒麟 2027 的單核。</strong>矽片已達 1μm 鍵合間距、頻率目標 3.39GHz。若單核仍推不進 2200+，那「架構取勝」的天花板就被確認了——能效會贏，單核不會贏。<span class="tag t-infer">推導</span></li>
+  <li><strong>昇騰 960 的實測。</strong>宣稱「性能倍增」、提前三個季度，且是首個 NPO 光引擎超節點。<strong>這比手機芯片更值得追蹤</strong>——因為它才是韜定律的主戰場，而 AI 側的數據比手機更難造假（客戶要拿去跑真實模型）。</li>
+  <li><strong>混合鍵合設備的訂單結構。</strong>如果拓荊等廠商的訂單開始來自「邏輯折疊類」客戶（而非僅 3D NAND／CIS），就說明華為的用法正在被產業複製——那才是「韜定律外溢」的真正證據。</li>
+</ol>
+
+<h2>證據分級說明</h2>
+<div class="legend">
+  <span class="tag t-verified">已印證</span>
+  <span class="tag t-official">官方口徑</span>
+  <span class="tag t-indirect">間接</span>
+  <span class="tag t-infer">推導</span>
+  <span class="tag t-refuted">修正／待核</span>
+</div>
+<p><strong>已印證</strong>：多來源一致，或第三方實測／公司財報可查。　<strong>官方口徑</strong>：單一主體（多為華為論文）自報，未經第三方獨立驗證。　<strong>間接</strong>：媒體或券商轉述，原始來源未公開。　<strong>推導</strong>：本文依既有事實推理得出。　<strong>修正／待核</strong>：已被推翻、或存在明顯爭議。</p>
+
+<div class="callout purple">
+  <div class="ct">本報告並列記載的兩處數值分歧（供你自行取捨）</div>
+  <ul>
+    <li><strong>Geekbench 7 分數</strong>：極客灣鴻蒙原生版為單核 1813／多核 8159；GSMArena 轉述版本為 1317／5381（峰值 1528／6169）。<strong>兩者差距巨大</strong>，可能分別對應原生鴻蒙版與兼容層運行。引用時務必連同測試條件。</li>
+    <li><strong>整體性能提升幅度</strong>：9 月 Mate XT2 稱整機 +42%；10 月 Mate 90 稱整體 +31%（多核 +23%、GPU +40%、NPU +140%）。<strong>不同機型、不同基準，不可互換。</strong></li>
+  </ul>
+</div>
+
+<footer>
+  <p><strong>主要來源（2026-10-12 查證）</strong></p>
+  <ul>
+    <li>何庭波韜定律論文三版：V1（2026-05-25, ISCAS 2026）、V2 修訂版（2026-07-03/04, ChinaXiv）、V3《Huawei's τ Chip Was Supposed to Melt?》（2026-09-04, ChinaXiv）</li>
+    <li>極客灣（Geekerwan）麒麟 9050 Pro 切片與 3D 重建分析，及 Mate 90 Pro Max 遊戲實測</li>
+    <li>華為全聯接大會 2026（2026-09-17~19，上海）汪濤主題演講；華為官方新聞稿</li>
+    <li>華為 Mate 90 系列發布會（2026-10-01）；余承東「381 款 τ 芯片」視頻（2026-10-04）</li>
+    <li>SK 海力士 Hot Chips 2026（2026-08）關於 HBM4E／HBM5 混合鍵合時程的表態；JEDEC 高度限制提案</li>
+    <li>中芯國際 2026 中期財報與業績說明會；高盛、TrendForce、Counterpoint 研報</li>
+    <li>應用材料、imec、EV Group ECTC 演示數據；台積電 SoIC／CoPoS 路線圖；英特爾 Foveros Direct 與 18A</li>
+  </ul>
+  <p style="margin-top:16px;">本報告為產業資訊整理與分析，不構成任何投資建議。所有比率與分數類數據請連同測試條件與來源一併引用——本專案已多次驗證，同一指標在不同口徑下足以改變判斷方向。</p>
+</footer>
+
+</div>
+</body>
+</html>

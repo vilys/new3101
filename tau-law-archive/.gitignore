@@ -1,0 +1,25 @@
+# 本地工具設定（不隨 repo 發布）
+.workbuddy/
+
+# 作業系統檔案
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+
+# 編輯器
+.vscode/
+.idea/
+*.swp
+*~
+
+# 暫存與快取
+*.tmp
+*.log
+.cache/
+__pycache__/
+*.pyc
+
+# 匯出暫存（若日後做 PDF 匯出）
+exports/

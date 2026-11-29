@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>韜定律的第二次落地：從一顆芯片到一張網</title>
+<style>
+:root{
+  --bg:#141416; --surface:#1c1c1f; --surface2:#232327;
+  --text:#e8e6e1; --text2:#a8a5a0; --text3:#75726e;
+  --line:#2f2f34; --line2:#3d3d44;
+  --red:#e24b4a; --red-bg:#2a1516; --red-line:#7a2725;
+  --amber:#ef9f27; --amber-bg:#2a1f0d; --amber-line:#7a5410;
+  --teal:#1d9e75; --teal-bg:#0f2820; --teal-line:#1a5a43;
+  --blue:#378add; --blue-bg:#12202f; --blue-line:#1c4a75;
+  --purple:#7f77dd; --purple-bg:#1c1a30; --purple-line:#3d3878;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px; line-height:1.78; letter-spacing:.01em;
+}
+.wrap{max-width:900px; margin:0 auto; padding:56px 28px 96px;}
+header{border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:40px;}
+.eyebrow{font-size:12px; letter-spacing:.16em; color:var(--text3); text-transform:uppercase; margin-bottom:14px;}
+h1{font-size:29px; font-weight:600; line-height:1.38; margin:0 0 16px; letter-spacing:-.01em;}
+.sub{color:var(--text2); font-size:14px; margin:0;}
+h2{font-size:20px; font-weight:600; margin:56px 0 20px; padding-top:28px; border-top:1px solid var(--line); letter-spacing:-.005em;}
+h2:first-of-type{border-top:none; padding-top:0;}
+h3{font-size:16px; font-weight:600; margin:32px 0 12px; color:var(--text);}
+h4{font-size:14px; font-weight:600; margin:22px 0 8px; color:var(--text2);}
+p{margin:0 0 15px;}
+ul,ol{margin:0 0 16px; padding-left:22px;}
+li{margin-bottom:8px;}
+strong{font-weight:600; color:#fff;}
+em{color:var(--text2); font-style:normal;}
+code{background:var(--surface2); padding:2px 6px; border-radius:4px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; color:#d9d5cd;}
+a{color:var(--blue); text-decoration:none;}
+
+.callout{background:var(--surface); border-left:3px solid var(--line2); border-radius:0 8px 8px 0; padding:18px 22px; margin:24px 0;}
+.callout.red{border-left-color:var(--red); background:var(--red-bg);}
+.callout.amber{border-left-color:var(--amber); background:var(--amber-bg);}
+.callout.teal{border-left-color:var(--teal); background:var(--teal-bg);}
+.callout.blue{border-left-color:var(--blue); background:var(--blue-bg);}
+.callout.purple{border-left-color:var(--purple); background:var(--purple-bg);}
+.callout p:last-child{margin-bottom:0;}
+.callout .ct{font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; opacity:.75;}
+
+.verdict{background:var(--surface); border:1px solid var(--line2); border-radius:10px; padding:22px 26px; margin:26px 0;}
+.verdict h4{margin-top:0;}
+.verdict p:last-child{margin-bottom:0;}
+
+table{width:100%; border-collapse:collapse; margin:20px 0; font-size:13.5px;}
+th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{color:var(--text2); font-weight:600; font-size:12px; letter-spacing:.04em; text-transform:uppercase; background:var(--surface2);}
+tr:last-child td{border-bottom:none;}
+td.num{font-variant-numeric:tabular-nums; white-space:nowrap;}
+
+.tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; font-weight:500; letter-spacing:.03em; white-space:nowrap;}
+.t-verified{background:var(--teal-bg); color:#5dcaa5; border:1px solid var(--teal-line);}
+.t-official{background:var(--blue-bg); color:#85b7eb; border:1px solid var(--blue-line);}
+.t-indirect{background:var(--amber-bg); color:#fac775; border:1px solid var(--amber-line);}
+.t-infer{background:var(--purple-bg); color:#afa9ec; border:1px solid var(--purple-line);}
+.t-refuted{background:var(--red-bg); color:#f09595; border:1px solid var(--red-line);}
+
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin:22px 0;}
+.card{background:var(--surface2); border:1px solid var(--line); border-radius:9px; padding:15px 17px;}
+.card .k{font-size:12px; color:var(--text3); margin-bottom:6px;}
+.card .v{font-size:19px; font-weight:600; color:#fff; line-height:1.3;}
+.card .n{font-size:12px; color:var(--text3); margin-top:6px;}
+
+.tl{list-style:none; padding:0; margin:26px 0;}
+.tl li{position:relative; padding-left:26px; margin-bottom:20px; border-left:1px solid var(--line2); padding-bottom:2px;}
+.tl li:last-child{border-left-color:transparent;}
+.tl li::before{content:""; position:absolute; left:-4.5px; top:7px; width:8px; height:8px; border-radius:50%; background:var(--text3);}
+.tl li.hi::before{background:var(--teal);}
+.tl .d{font-size:12px; letter-spacing:.08em; color:var(--text3); margin-bottom:3px;}
+.tl .t{font-weight:600; color:#fff; margin-bottom:4px;}
+.tl .b{color:var(--text2); font-size:13.5px;}
+
+footer{margin-top:64px; padding-top:28px; border-top:1px solid var(--line); color:var(--text3); font-size:12.5px; line-height:1.9;}
+.srcline{font-size:12.5px; color:var(--text3); margin-top:6px;}
+.lead{font-size:16px; color:var(--text2); line-height:1.85;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+<div class="eyebrow">深挖報告 V · 2026-10-12 → 2026-10-31</div>
+<h1>韜定律的第二次落地<br>從一顆芯片，到一張網</h1>
+<p class="sub">承接前五份報告。這一輪的核心發現不是「又多了幾個數字」，而是<b>瓶頸的座標變了</b>——從物理，搬到了工具。</p>
+</header>
+
+<p class="lead">過去十九天，韜定律發生了三次位移：<b>10/13</b> 華為時隔六年重開麒麟技術溝通會，第一次把架構圖、量產數字與五項短板一起攤在桌上；<b>10/27</b> 它第一次跨出芯片，被引入基站設計；<b>10/28</b> 它下沉到千元機。而在這三件事背後，藏著一句比任何跑分都重要的話——華為自己的 EDA 首席科學家說：<b>「韜定律最大的挑戰在 EDA 工具。」</b></p>
+
+<h2>先講三句話</h2>
+
+<div class="verdict">
+<h4>第一句：物理質疑已經結案，工程質疑才剛開庭</h4>
+<p>9 月極客灣切片、Kurnal Insights 裸片顯微照（9/30）都證實了雙層堆疊結構。到今天，爭論「它是不是真的疊起來了」已經沒有意義。真正的問題變成：<b>你能不能設計它、驗證它、量產它、賣掉它。</b>這四個問題，一個比一個難。</p>
+</div>
+
+<div class="verdict">
+<h4>第二句：華為自己承認了五項短板，其中三項是「工具」</h4>
+<p>10/13 溝通會上，徐松余列出五個挑戰：設計驗證的工具鏈與方法論不成熟、雙 Die 不同製程的匹配補償、500 萬鍵合通道的互聯功耗與信號完整性、散熱與功耗管理、以及<b>「傳統跑分很難全面反映它的優勢」</b>。前兩項與第五項，本質都是工具與評價體系的缺失。</p>
+</div>
+
+<div class="verdict">
+<h4>第三句：市場給出的不是掌聲，是一張結構上移、總量下滑的成績單</h4>
+<p>Mate 90 首銷四天約 <b>27 萬台</b>，低於 Mate 80 三天 <b>37.66 萬台</b>；但 Pro Max（麒麟 9050 Pro 版）佔到 <b>40%</b>，均價被推到近 <b>8000 元</b>。賣得少了，賣得貴了。這不是「賣爆」，是<b>用高配撐住均價</b>。</p>
+</div>
+
+<h2>一｜這十九天：六個節點</h2>
+
+<ul class="tl">
+<li class="hi">
+<div class="d">10-05</div>
+<div class="t">華為與高通達成專利交叉授權，但「韜定律被認可」是誤讀</div>
+<div class="b">協議涵蓋 5G、計算、AI、網絡交叉許可，高通另收購華為部分非蜂窩通信美國專利。華為稱高通將付費使用其 680 餘項專利，累計許可收入將超 69 億美元。</div>
+</li>
+<li>
+<div class="d">10-06</div>
+<div class="t">高通公開否認兩件事</div>
+<div class="b">高通補充聲明：稱其為「淨支付方」的報導<b>並不準確</b>；關於協議與「邏輯折疊芯片技術」有關的說法<b>「不屬實」</b>。雙方公開表述直接衝突，無第三方可裁定。</div>
+</li>
+<li class="hi">
+<div class="d">10-13</div>
+<div class="t">時隔六年，華為重開麒麟技術溝通會</div>
+<div class="b">徐松余首次公開麒麟 9050 系列詳細架構圖，披露量產數據，並主動列出五項挑戰。同日透露：<b>麒麟 2027 樣片已在測試，所有結果符合預期</b>。</div>
+</li>
+<li>
+<div class="d">10-13</div>
+<div class="t">FCC 組件禁令生效</div>
+<div class="b">美國管制從「整機」下沉到「具備邏輯處理能力的硬件組件」。10/22 首次執法，攔下兩款搭載海思 Hi3516CV610 的設備。</div>
+</li>
+<li class="hi">
+<div class="d">10-27 / 28</div>
+<div class="t">韜定律第一次跨出芯片：進入基站</div>
+<div class="b">華為無線產品線總裁方向宣布，首次將「時間縮微」理念引入基站產品設計，同場發布 OSCAR 智能信道處理方案與新一代 UBBPi 基帶系列。</div>
+</li>
+<li>
+<div class="d">10-28</div>
+<div class="t">雙十一發布會：麒麟下沉重至千元機</div>
+<div class="b">Mate 90 全系韜芯片，暢享 100 系列搭載麒麟 8 系。何剛：「麒麟 9030 系列是半導體平面電路設計的巔峰之作，麒麟 9050 系列用邏輯折疊再次帶來性能跨越式提升。」</div>
+</li>
+</ul>
+
+<h2>二｜10/13：華為第一次系統交底</h2>
+
+<p>這場溝通會的份量，不在數字漂亮，在於它是<b>六年來第一次由芯片業務負責人系統講底層技術</b>。會上公布的架構圖與量產數據，把此前散落在論文、拆解、供應鏈傳聞裡的碎片，第一次由官方串成一條線。</p>
+
+<table>
+<tr><th style="width:34%">項目</th><th>官方口徑</th><th style="width:16%">等級</th></tr>
+<tr><td>晶體管密度提升</td><td class="num">53.5%（155 → 238 MTr/mm²）</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>混合鍵合點數</td><td class="num">&gt; 5,000 萬</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>有效信號互連</td><td class="num">&gt; 500 萬</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>混合鍵合間距</td><td class="num">1.5 μm（2027 目標 1 μm）</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>CPU 多核性能</td><td class="num">+23%</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>CPU 大核能效</td><td class="num">+41%</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>NPU 算力 / 功耗</td><td class="num">+140% / −66%</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>端側大模型</td><td>30B MoE，僅增 2.5GB 內存；加載 +25%，內存佔用 −75%</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>麒麟終端累計出貨</td><td class="num">&gt; 1 億台（2023-08 回歸以來）</td><td><span class="tag t-official">官方口徑</span></td></tr>
+</table>
+
+<h3>五項自承短板，比五個漂亮數字更值得讀</h3>
+
+<p>徐松余沒有迴避問題。他列的五个挑战，我按性質重新分組後，會看到一個清晰的結構：</p>
+
+<table>
+<tr><th style="width:30%">華為自述的挑戰</th><th style="width:14%">性質</th><th>為什麼關鍵</th></tr>
+<tr><td>設計驗證的工具鏈與方法論尚不成熟</td><td><b>工具</b></td><td>三維設計空間的搜索與驗證，現有 EDA 沒有原生支持</td></tr>
+<tr><td>傳統跑分難以全面反映優勢</td><td><b>評價體系</b></td><td>等於承認 GB7 這類平面基準對它系統性不利</td></tr>
+<tr><td>雙 Die 可能採用不同製程，需精細補償</td><td><b>工藝</b></td><td>N+3 與 N+2 混用，時序與熱膨脹匹配是新增工作量</td></tr>
+<tr><td>500 萬鍵合通道的互聯功耗與信號完整性</td><td><b>工藝</b></td><td>垂直互連本身要耗電，折疊的收益會被吃掉一部分</td></tr>
+<tr><td>散熱與功耗管理帶來新難題</td><td><b>物理</b></td><td>唯一還留在「物理」這一格的問題</td></tr>
+</table>
+
+<div class="callout blue">
+<div class="ct">本輪最重要的外部佐證</div>
+<p><b>2026-10-15，華為半導體 EDA 首席科學家黃宇</b>在灣芯展上說：「韜定律最大的挑戰在 EDA 工具。」他進一步指出，現有國內外 EDA 大多為摩爾定律的平面芯片設計打造，<b>原生支持 τ-native 邏輯折疊、三維堆疊的完整工具鏈「極少甚至沒有」</b>。邏輯折疊是把標準單元級邏輯門在三维空間跨晶圓布局布線，傳統 EDA 無法支撐這種超大三維設計空間的搜索與全局優化。</p>
+<p class="srcline">來源：TrendForce 轉述、上海證券報 2026-10-15、多家中文媒體。 <span class="tag t-verified">已印證</span></p>
+</div>
+
+<p>這句話為什麼重要？因為它把韜定律的瓶頸座標<b>從「能不能做出來」搬到了「能不能設計出來」</b>。而後者的難度，不在華為一家手裡——它需要整個 EDA 產業配合。何庭波自己也在呼籲全球合作、開放技術框架；徐直軍則直言「不可能只靠一家公司完成」。</p>
+
+<h3>一個容易被忽略的院士背書</h3>
+<p>中國科學院院士、半導體物理專家<b>褚君浩</b>公開評價：麒麟 9050 背後的相關理論和技術，可以為中國乃至全球集成電路產業發展打開新思路。 <span class="tag t-indirect">間接</span></p>
+<p>這條要如實標註：它是一句<b>方向上肯定「新思路」</b>的表態，不是對「韜定律是否成立」的學術背書。此前一些評論稱「業內無人公開認可」，這一說法在 10 月之後<b>已不準確</b>。</p>
+
+<h2>三｜數字清理：這一輪又抓到四個口徑陷阱</h2>
+
+<p>這個專案從第一份報告到現在，口徑問題已經出現七次。這一輪又添四個，而且每一個都足以改變判斷方向。</p>
+
+<h3>陷阱一：53.5% 還是 55%？</h3>
+<p>有趣的是，<b>華為自己在 10/13 用了 53.5%</b>，而論文摘要與大量外媒仍在用 55%。差額來自密度公式是否計入 SoC 面積利用率。官方在技術場合選擇了較保守的那個數字——這本身是個正面信號。</p>
+<p>但更關鍵的是第二層：<b>238 MTr/mm² 是「雙層結構按封裝投影面積計算的等效密度」，不是單個 die 的圖案化密度。</b>把它拿去跟單層芯片比，會系統性高估。 <span class="tag t-infer">推導</span></p>
+
+<h3>陷阱二：GB7 分數的兩個版本，差了一整個世代</h3>
+<table>
+<tr><th>版本</th><th class="num">單核</th><th class="num">多核</th><th>可能對應</th></tr>
+<tr><td>極客灣（鴻蒙原生版）</td><td class="num">1813</td><td class="num">8159</td><td>原生鴻蒙原生編譯</td></tr>
+<tr><td>GSMArena 轉述版</td><td class="num">1317</td><td class="num">5381</td><td>兼容層 / 不同測試條件</td></tr>
+</table>
+<p>兩者差距接近 <b>38%</b>。這不是「誰測錯了」，而是<b>同一顆芯片在兩種軟件棧下的真實差異</b>。引用時必須連測試條件一起寫，否則等於造假。</p>
+
+<h3>陷阱三：拓荊「淨利 +336.79%」裡，有一半不是主業</h3>
+<div class="callout amber">
+<div class="ct">這是本輪最典型的一個</div>
+<p>拓荊科技 2026 前三季歸母淨利 <b>24.31 億元，同比 +336.79%</b>——標題很震撼。但同期<b>扣非淨利只有 9.29 億元，同比 +102.66%</b>。差額主要來自<b>交易性金融資產公允價值變動收益，約 16.16 億元</b>。</p>
+<p>換句話說：<b>+336% 是「炒股賺的」，+102% 才是「賣設備賺的」。</b>後者仍然是翻倍的好成績，但兩者不是同一件事。看到淨利暴增，先看扣非。</p>
+</div>
+
+<h3>陷阱四：英偉達在中國的份額，可以是 34%、8%、甚至是 0%</h3>
+<p>同一週內，三個數字同時流傳：</p>
+<table>
+<tr><th>來源</th><th class="num">英偉達份額</th><th>口徑推測</th></tr>
+<tr><td>IDC 2026 H1（數據中心 AI 芯片）</td><td class="num">34%</td><td>含合規型號、含推理卡、按出貨量</td></tr>
+<tr><td>伯恩斯坦 2026-07</td><td class="num">約 8%</td><td>可能只算高端訓練卡</td></tr>
+<tr><td>黃仁勳公開表態（2026-05）</td><td class="num">「降到零」</td><td>指可對華銷售的最先進產品線</td></tr>
+</table>
+<p><b>三個都可能是真的，因為它們量的不是同一個東西。</b>正確的問法不是「英偉達還剩多少」，而是「哪一個細分市場、按什麼口徑、算不算互聯網自研 ASIC」。 <span class="tag t-infer">推導</span></p>
+
+<h2>四｜市場的裁決：賣得少了，賣得貴了</h2>
+
+<table>
+<tr><th>指標</th><th class="num">Mate 90（2026-10）</th><th class="num">Mate 80（2025）</th><th>變化</th></tr>
+<tr><td>首銷窗口</td><td class="num">4 天（10/1–10/4）</td><td class="num">3 天</td><td>—</td></tr>
+<tr><td>首銷銷量</td><td class="num">約 27 萬台</td><td class="num">37.66 萬台</td><td class="num">總量約 71.7%</td></tr>
+<tr><td>日均</td><td class="num">約 6.75 萬台</td><td class="num">約 12.55 萬台</td><td class="num">約 53.8%</td></tr>
+<tr><td>Pro Max 佔比</td><td class="num">約 40%</td><td>標準版約 75%</td><td>結構徹底反轉</td></tr>
+<tr><td>推算均價</td><td class="num">近 8000 元</td><td>低約 2000 元</td><td>顯著上移</td></tr>
+</table>
+<p class="srcline">首銷數據來源：數碼博主 @RD觀測 第三方監測，經騰訊新聞、快科技等轉載；非華為官方出貨數據。 <span class="tag t-indirect">間接</span>　日均與均價為本報告推算。 <span class="tag t-infer">推導</span></p>
+
+<p>這組數字需要兩面讀。</p>
+
+<p><b>負面那一面很清楚：</b>總量下滑，而且不是小幅。四天 27 萬，換算成日均只有上代的五成多。存儲漲價逼著華為漲價——9/1 上調 Mate 80 系列（標準版 +800 元、Pro/Pro Max +1000 元），Mate 90 起售價比上代 +1300 元。<b>漲價直接殺傷了換機需求。</b></p>
+
+<p><b>正面那一面同樣清楚：</b>Pro Max 佔到四成，而這一行業的常態是 15%–20%。最貴的那一款成了主銷款，說明<b>願意為麒麟 9050 Pro 付一萬塊的人，比想像中多</b>。這是技術敘事成功變現的直接證據。</p>
+
+<div class="callout">
+<div class="ct">同期大盤</div>
+<p>IDC：2026 Q3 中國智能手機出貨約 <b>5790 萬台，同比 −15.4%</b>，連續六季下滑。華為 <b>1220 萬台、份額 21.1%、同比 +17.3%</b>，是頭部唯一雙位數增長；蘋果 1030 萬台、17.8%、−4.3%。折疊屏大盤 −32.7%，但華為佔比超 <b>70%</b>。 <span class="tag t-verified">已印證</span></p>
+</div>
+
+<p>所以準確的判斷是：<b>華為在一個萎縮的市場裡搶到了更多份額，靠的是高端機的定價權，不是出貨量的擴張。</b>這對韜定律的意義是——它撐住了溢價，但還沒能撐住規模。</p>
+
+<h2>五｜10/27：韜定律第一次跨出芯片</h2>
+
+<p>如果說麒麟是「樣板間」、昇騰是「主戰場」，那 10/27 這件事的意義是另一種：<b>它證明「時間縮微」不是芯片專用術語，而是一個可以遷移到系統設計的思考框架。</b></p>
+
+<div class="callout teal">
+<div class="ct">事件</div>
+<p>2026-10-27，華為在上海練秋湖舉辦分析師活動。無線產品線總裁<b>方向</b>宣布：首次將「韜（τ）定律」的時間縮微理念引入<b>基站產品設計</b>。他用「算不完、傳不全」概括傳統基帶在單個 TTI（調度與傳輸的基本時間單位）內面臨的雙重約束，提出「整張網絡要像一個小區的全局協同那樣，在 TTI 內完成高速求解與實時互聯」。同場發布 <b>OSCAR 智能信道處理方案</b>與新一代 <b>UBBPi 基帶系列</b>。 <span class="tag t-verified">已印證</span></p>
+</div>
+
+<p>這個遷移是否成立？我標為 <b>推導</b>：從已披露的表述看，它把「壓縮信號傳播時延」從<b>芯片內部</b>擴展到<b>網絡端到端</b>，邏輯是同構的——都是把「等待」當作主要成本來削。但它同時也暴露了韜定律的一個方法論特徵：<b>它更像一個「優化目標的重新定義」，而不是一組可推導的物理方程。</b></p>
+
+<p>這正好解釋了為什麼「它算不算定律」的爭論至今没有結論——<b>因為它本來就不是牛頓式的定律，而是一個跨層設計的目標函數。</b>用「是不是定律」去衡量它，命題本身就錯位了。 <span class="tag t-infer">推導</span></p>
+
+<p>順帶一個常被忽略的制度信號：2026-07-23 國務院公布修訂後的《集成電路布圖設計保護條例》，<b>10-15 起施行</b>，首次將保護範圍從傳統電子集成電路擴展至<b>集成光子、量子等功能集成電路</b>。這與韜定律走的路線（光互連、三維集成）在時間上高度吻合。</p>
+
+<h2>六｜AI 側：昇騰 960 的工程賬</h2>
+
+<p>手機芯片證明「能不能」，AI 超節點才決定「值不值」。昇騰 960 的账，本輪有了更完整的數字。</p>
+
+<table>
+<tr><th style="width:32%">項目</th><th>數值</th><th style="width:16%">等級</th></tr>
+<tr><td>單超節點規模</td><td class="num">4,096 卡（上代 1,024 卡）</td><td><span class="tag t-verified">已印證</span></td></tr>
+<tr><td>算力</td><td class="num">8 EFLOPS FP8 / 16 EFLOPS FP4</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>光引擎</td><td>Hi-ONE，單引擎 7.2 Tb/s，36 × 200G 通道，業界唯一內置光源</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>替代效果</td><td class="num">5,500 個 Hi-ONE 取代 48,000 顆 800G 光模塊</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>功耗</td><td class="num">降低 &gt; 550 kW</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>可靠性</td><td class="num">MTBF 翻倍，可用度 99.8%</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>端到端 RTT</td><td class="num">約 2 微秒</td><td><span class="tag t-indirect">間接</span></td></tr>
+<tr><td>最大集群</td><td class="num">51.2 萬卡（二層 CLOS 四平面）；多軌道可至 100 萬卡</td><td><span class="tag t-official">官方口徑</span></td></tr>
+<tr><td>商用進度</td><td>960DT 2027 Q1、960 超節點 2027 Q3</td><td><span class="tag t-verified">已印證</span></td></tr>
+</table>
+
+<p>「5,500 取代 48,000」這個比例（<b>約 1 : 8.7</b>）是整份規格裡最值得記住的一個數字。它意味著 <b>光互連的價值不是在「更快」，而是在「更少零件」</b>——少掉的 4.25 萬顆光模塊，同時帶走了它們的功耗、故障點與機架空間。這與 V3 論文「80% 能量花在搬運」的論證，是同一條邏輯在系統層的放大。</p>
+
+<div class="callout amber">
+<div class="ct">要打一個折</div>
+<p>華為稱昇騰超節點「已部署 1,000 多套、客戶超 370 家」，但這說的是<b>累計部署超節點（含 910C）</b>，不是 960。960 要到 2027 年才上市。<b>不要把「已部署」與「已量產這一代」混為一談。</b></p>
+</div>
+
+<h2>七｜產業環境：存儲超級週期，是緊箍咒也是燃料</h2>
+
+<p>這一輪最容易被忽略、但影響最深的變量，不在芯片設計，在<b>內存價格</b>。</p>
+
+<table>
+<tr><th>公司</th><th class="num">2026 Q3 營收</th><th class="num">營業利潤率</th><th>備註</th></tr>
+<tr><td>SK 海力士</td><td class="num">104.62 萬億韓元</td><td class="num">80.0%</td><td>史上首破 100 萬億；DRAM ASP 環比 +近 30%</td></tr>
+<tr><td>台積電</td><td class="num">467.2 億美元</td><td class="num">58.7%</td><td>毛利率 66.4%；2nm 已占晶圓收入 8%</td></tr>
+<tr><td>中芯國際</td><td class="num">Q3 未發布（11/13）</td><td class="num">指引 26–28%</td><td>Q3 指引環比 +2–4%</td></tr>
+</table>
+<p class="srcline">SK 海力士與台積電為 2026 Q3 正式財報；中芯為 Q3 指引，財報尚未發布。 <span class="tag t-verified">已印證</span>／<span class="tag t-official">官方口徑</span></p>
+
+<p>一家做內存的公司，營業利潤率 <b>80%</b>，比全球最好的晶圓代工廠高出 21 個百分點。這個倒掛在歷史上極罕見，它說明一件事：<b>AI 時代最緊缺的不是算力，是餵給算力的記憶體。</b></p>
+
+<p>對華為的影響是雙向的：</p>
+<ul>
+<li><b>緊箍咒</b>：上半年淨利同比 −36.77%、淨利率從 8.71% 降到約 5.09%，主因就是存儲漲價擠壓終端毛利。這也直接解釋了 Mate 90 為什麼要漲價 1300 元。</li>
+<li><b>燃料</b>：國產存儲（長鑫等）的替代窗口被價格與供應雙重打開。SK 海力士已明確「供不應求持續到 2030 年」，並稱 2027–2028 年產能已有 50% 以上被長約鎖定。</li>
+</ul>
+
+<div class="callout red">
+<div class="ct">一個容易被誤讀的信號</div>
+<p>SK 海力士透露：<b>2027 年 HBM 定價談判已基本完成，HBM 相對傳統 DRAM 的盈利溢價有望明顯收窄。</b>這意味著存儲的超額利潤可能正在見頂——但「價格漲幅收窄」不等於「價格下跌」，兩者別混。</p>
+</div>
+
+<h2>八｜管制：從整機，下沉到芯片</h2>
+
+<p>10 月發生了一個結構性變化，比任何一次實體清單擴容都更值得注意。</p>
+
+<div class="callout red">
+<div class="ct">FCC 26-50 號命令</div>
+<p><b>10-13 生效</b>：凡含有「受管制清單」實體（華為、中興等五家）生產的<b>「邏輯承載硬件組件」</b>的設備，無法獲得 FCC 認證。技術門檻明確為：產生並使用超過 9 kHz 時序信號、且使用數字技術的器件。處理器、Wi-Fi/蜂窩模組、物聯網模組、加密模組、光收發器、SoC 均在範圍內；外殼、電阻、電容等無源件不在。</p>
+<p><b>10-22 首次執法</b>：攔下兩款設備，點名海思 <b>Hi3516CV610</b>。海思本身不在清單上，但因母公司華為在列而被涵蓋。</p>
+<p><b>更進一步的提案（未生效）</b>：未來可能要求申請方提交 <b>HBOM（硬件物料清單）與 SBOM（軟件物料清單）</b>，逐項披露具備邏輯處理能力組件的原產國。 <span class="tag t-verified">已印證</span></p>
+</div>
+
+<p>這一步的殺傷力在於：<b>它把「芯片賣給第三方整機廠」這條繞道也堵上了。</b>過去只要終端品牌不在清單上，用誰的芯片沒人管；現在整機是第三方的、芯片是清單企業的，一樣進不去。</p>
+
+<p>同時有一個反直覺的事實：<b>截至 2026 年 10 月上旬，美國實體清單年內尚未新增條目，創近年最長空窗期</b>（累計仍為 1,122 家中國實體）。</p>
+
+<p>這兩件事放在一起看，結論很清楚：<b>管制沒有放鬆，只是換了工具。</b>從「拉名單」轉向「寫規則」——名單是點狀的、可談判的；規則是面狀的、自動執行的。 <span class="tag t-infer">推導</span></p>
+
+<h2>九｜四道閘門：10 月更新</h2>
+
+<p>上一輪我列了四道閘門。這一輪逐道核對，<b>一道前進、一道惡化、兩道原地</b>。</p>
+
+<h3>閘門一｜混合鍵合設備：從「半開」到「開了一條縫」</h3>
+<p><b>拓荊科技</b> 2026 三季報披露：新一代高速高精度晶圓對晶圓混合鍵合設備 <b>Dione 300 eX 已通過客戶驗證</b>，對準精度、鍵合精度與產能進一步提升，公司稱「可達國際同類產品最先進水平」。同期<b>新簽訂單同比翻倍以上增長</b>。 <span class="tag t-official">官方口徑</span></p>
+<p>另一條：10/15 公告擬以 25 億元收購無錫尚積 82.97% 股權（PVD + 干法刻蝕）。完成後，拓荊將形成<b>薄膜沉積、刻蝕、鍵合、量檢測</b>的成套三維集成設備線——這正是邏輯折疊需要的完整工序組合。</p>
+<p><b>判讀</b>：這不是「設備突破了」，而是「設備商開始有能力交付一整條工藝線」。對韜定律外溢而言，這比單機指標更重要。但注意：<b>這是公司自述「達到國際最先進水平」，無第三方對比測試。</b></p>
+
+<h3>閘門二｜ABF 膜與載板：惡化</h3>
+<table>
+<tr><th>項目</th><th>最新狀況</th></tr>
+<tr><td>供給</td><td>味之素全球份額 &gt;95%；2026-08 通知中國大陸客戶<b>削減 30% 供貨</b>；Q3 起漲價 &gt;30%，<b>高端 AI／HBM 型號漲 50%</b></td></tr>
+<tr><td>產能</td><td>月產能 &gt;200 萬平方米，2026 Q2 已滿產；第三廠 <b>2028 動工、2032 投產</b></td></tr>
+<tr><td>缺口預測</td><td>高盛：2027 年 21–34%、2028 年 42–51%<br>摩根士丹利：2027 年 9.3%、2028 年 13.7%<br>美銀：2027 年 14%、2028 年 19%</td></tr>
+</table>
+<div class="callout amber">
+<div class="ct">口徑提醒（第五例）</div>
+<p>三家機構的缺口預測差了<b>兩倍以上</b>。原因不是誰算錯，是<b>分母不同</b>：按 nameplate capacity（銘牌產能）算，缺口看起來小；按 effective capacity（扣除面積、層數、SAP 負荷後的有效產能）算，缺口會翻倍。<b>引用時必須寫明用哪個分母。</b></p>
+</div>
+<p><b>國產側</b>：興森科技 ABF 載板年產能 A 股第一，廣州廠 20 層及以下已量產，<b>14–20 層 AI 載板良率突破 90%</b>，已在頭部國產算力客戶佔重要份額。但公司自述 ABF 產線<b>2026 年內仍受高折舊拖累、難以整體盈利</b>，彈性釋放要到 2027 年左右。 <span class="tag t-indirect">間接</span></p>
+
+<h3>閘門三｜玻璃基板：瓶頸從「打孔」徹底轉移到「填銅」</h3>
+<p>這是本輪最清晰的一條技術判斷，值得單獨記：</p>
+<div class="callout teal">
+<div class="ct">產業共識正在形成</div>
+<p><b>成孔這關已經過了。</b>100:1 深寬比有產品、有設備、有量產說法；設備商開始拿重複訂單。<br>
+<b>填銅這關還在半山腰。</b>種子層深寬比上限停在 <b>15:1</b> 附近，填銅添加劑仍在客戶測試，整板良率公開估算 <b>70%–85%</b>。<br>
+<b>結論：成孔的瓶頸是設備與光學（買得到、調得出來）；填銅的瓶頸是化學與統計（配方要一輪輪試，良率要靠上萬片累積）。前者可以用錢和工程師解決，後者只能靠時間。</b></p>
+</div>
+<table>
+<tr><th>環節</th><th>最新進度</th><th>狀態</th></tr>
+<tr><td>京東方</td><td>24 層（9-2-9）載板已送樣、通過六項信賴性測試；試驗線 1,000 片/月；<b>明確表示尚未批量生產、良率未達量產水平</b></td><td>送樣</td></tr>
+<tr><td>沃格光電</td><td>孔徑 3 μm、深寬比 150:1，量產良率 <b>90%+</b>；玻璃基光模塊基板已小批量供中際旭創 1.6T；但線路板業務<b>尚未規模化銷售</b></td><td>小批量</td></tr>
+<tr><td>設備</td><td>洪鎬光學 10/15 獲多家客戶 TGV 直寫光刻機<b>批量訂單</b>；精測電子檢測設備已交付多家</td><td>批量供貨</td></tr>
+<tr><td>材料</td><td>種子層 15:1；镀銅添加劑仍在頭部客戶測試</td><td>驗證中</td></tr>
+</table>
+<p><b>節奏判斷：設備最快，基板廠小批量，材料最慢。</b>這意味著未來 12 個月的關鍵新聞不會是「又一家宣布打孔突破」，而是<b>「哪家把 12 層以上整板良率推到 85% 並拿到量產定點」</b>。</p>
+
+<h3>閘門四｜國產 HBM：原地</h3>
+<p>本輪沒有找到足以更新判斷的新證據。此前的結論維持：首批大規模混合鍵合 HBM 量產在 2028–2030；國產 HBM 化率仍 &lt;1%；長鑫良率與量產時程未見官方披露。 <b>此項標為「無新證據」，不作推測。</b></p>
+
+<h3>補一條：CoWoS 的「外溢」正在變成「外購」</h3>
+<p>2026 年 10 月出現一個結構性事件：<b>台積電與格芯簽署約 20 億美元、五年期的矽中介層供應協議</b>，格芯成為美國首個為先進封裝提供矽中介層的供應商。 <span class="tag t-verified">已印證</span></p>
+<p>這件事的含義比「擴產」更深：台積電過去是把<b>後段 WoS 外包</b>給日月光、Amkor，現在連<b>前段中介層</b>都開始外購。這說明瓶頸已經緊到「連對手都要拉進來」。對大陸廠商而言，這既是壞消息（門檻更高），也是好消息（證明「產能即戰略資產」的邏輯成立）。</p>
+
+<table>
+<tr><th>指標</th><th class="num">2026</th><th class="num">2027</th><th>來源</th></tr>
+<tr><td>台積電 CoWoS 月產能</td><td class="num">12–14 萬片（年底）</td><td class="num">22 萬片（年底）</td><td>TrendForce／法人</td></tr>
+<tr><td>OSAT 相關月產能</td><td class="num">4–6 萬片</td><td class="num">6.5 萬片</td><td>法人</td></tr>
+<tr><td>供需缺口</td><td class="num">約 20%</td><td class="num">約 10%</td><td>Counterpoint</td></tr>
+</table>
+<p class="srcline">以上均為機構估算，台積電不公布 CoWoS 產能。 <span class="tag t-indirect">間接</span></p>
+
+<h2>十｜修正與待核：我上一輪說錯的、以及查不到的</h2>
+
+<p>這一節是這份報告最該被檢查的部分。</p>
+
+<table>
+<tr><th style="width:32%">上一輪的說法</th><th style="width:14%">判定</th><th>本輪修正</th></tr>
+<tr><td>「晶體管密度 +55%」</td><td><span class="tag t-refuted">修正</span></td><td>華為 10/13 官方口径為 <b>+53.5%</b>；且 238 MTr/mm² 是<b>雙層等效密度</b>，非單 die 圖案化密度</td></tr>
+<tr><td>「業內無人公開背書」</td><td><span class="tag t-refuted">修正</span></td><td>中科院院士褚君浩已公開稱其「可打開新思路」。但這是方向肯定，<b>不是對「定律」成立與否的學術背書</b></td></tr>
+<tr><td>「華為已撤下韜定律宣傳」</td><td><span class="tag t-refuted">不成立</span></td><td>10/27 基站發布、10/28 雙十一發布會仍在用「韜(τ)定律」。準確表述是：<b>高管在技術場合用「邏輯折疊」，媒體與營銷場合仍用「韜定律」——口徑分層，不是撤下</b></td></tr>
+<tr><td>「高通付費獲得邏輯折疊專利」</td><td><span class="tag t-refuted">雙方衝突</span></td><td>華為方面稱涵蓋 NPO 與邏輯折疊相關專利；<b>高通 10/6 明確否認</b>「淨支付方」與「與邏輯折疊有關」兩項說法。無第三方可裁定，<b>不能作為證據使用</b></td></tr>
+<tr><td>「沃格 8 層良率 70–85%」</td><td><span class="tag t-refuted">修正</span></td><td>更準確的口徑是：<b>整板良率公開估算 70–85%</b>；沃格自述 TGV 量產良率 90%+（指加工環節，非整板）</td></tr>
+<tr><td>「中芯 Q3 已發布」</td><td><span class="tag t-refuted">未發生</span></td><td>搜到的「21.7 億美元、毛利率 20.5%」實為 <b>2024 年 Q3</b> 舊數據被貼上新日期。中芯 2026 Q3 財報<b>定於 11/13 發布</b></td></tr>
+<tr><td>「華為 Q3 財報」</td><td><span class="tag t-refuted">查不到</span></td><td>截至 10/31，未見華為 2026 三季報官方披露。現有最新為半年報：營收 4,678.19 億元（+9.55%）、淨利 238.09 億元（−36.77%）</td></tr>
+<tr><td>「國產 HBM 有新進展」</td><td><span class="tag t-refuted">無新證據</span></td><td>本輪未找到可查證的新進展，維持原判斷，不作推測</td></tr>
+</table>
+
+<div class="callout red">
+<div class="ct">一個必須點名的數據衛生問題</div>
+<p>這一輪檢索中，至少有三條「2026 年 10 月」的新聞，其數字其實來自 <b>2024 或 2025 年</b>（中芯 Q3、部分 CoWoS 產能、部分 AI 芯片份額）。搜索引擎會把舊內容貼上新時間戳。<b>凡是看到「同比暴增數倍」「創歷史新高」的數字，必須回到原始公告核對報告期。</b>這不是謹慎，是必要。</p>
+</div>
+
+<h2>十一｜把這一輪壓成五句話</h2>
+
+<ol>
+<li><b>韜定律的瓶頸座標變了。</b>物理質疑已被切片與顯微照結案；現在真正的門檻是 EDA 工具鏈、三維設計驗證、以及一套能公平評價它的基準。這是華為自己承認的。</li>
+<li><b>它已經跨出芯片。</b>10/27 進入基站，說明「時間縮微」是一個可遷移的設計目標函數——這也反過來說明，它不是牛頓式的定律，而是後摩爾時代的跨層優化範式。用「是不是定律」去否定它，是命題錯位。</li>
+<li><b>市場給了它溢價，沒給它規模。</b>Mate 90 首銷日均只有上代五成多，但 Pro Max 佔四成、均價近 8000。技術敘事成功變現為「賣得貴」，尚未變現為「賣得多」。</li>
+<li><b>真正的產業變量是存儲，不是芯片。</b>SK 海力士營業利潤率 80%，比台積電高 21 個點。內存價格同時是華為的緊箍咒與國產替代的燃料——這條線比任何一顆芯片都更能決定 2027 年的格局。</li>
+<li><b>管制換了工具，沒有放鬆。</b>實體清單年內空窗，但 FCC 把禁令從整機下沉到芯片，並準備要求 HBOM/SBOM 逐項披露原產國。從「拉名單」到「寫規則」，後者更難繞。</li>
+</ol>
+
+<h2>十二｜下一輪該盯什麼（可驗證）</h2>
+
+<table>
+<tr><th style="width:26%">觀察點</th><th style="width:22%">時間窗</th><th>判別標準（開了／沒開）</th></tr>
+<tr><td><b>麒麟 2027 的單核</b></td><td>2027 上半年</td><td>單核能否推上 <b>2200+</b>。若不能，「架構取勝」的天花板被確認：能效贏、單核不贏</td></tr>
+<tr><td><b>三維 EDA 的工具鏈</b></td><td>2027–2028</td><td>是否出現<b>支持 τ-native 邏輯折疊的商用 EDA 流程</b>（不是 demo，是客戶量產使用）。這是比設備更硬的閘門</td></tr>
+<tr><td><b>昇騰 960 的實測</b></td><td>2027 Q1 起</td><td>第三方能否復現「5500 取代 48000、功耗 −550kW」；MFU 提升是否接近 2.75 倍的模擬值</td></tr>
+<tr><td><b>拓荊訂單結構</b></td><td>2027 年報</td><td>訂單是否開始來自<b>「邏輯折疊類」客戶</b>（而非僅 3D NAND／CIS）。這是韜定律外溢的真正證據</td></tr>
+<tr><td><b>玻璃基板整板良率</b></td><td>未來 12 個月</td><td><b>12 層以上良率 85%+ 且拿到量產定點</b>（不是送樣、不是概念認證）</td></tr>
+<tr><td><b>HBM 混合鍵合時點</b></td><td>2028–2030</td><td>SK 海力士是否把 HBM5 的混合鍵合從「計劃」改為「定案」</td></tr>
+</table>
+
+<div class="callout purple">
+<div class="ct">方法論：這個專案第七次遇到同一件事</div>
+<p>從「封裝價值量佔比 21/36/63%」，到「玻璃原片算不算封裝」，到「國產化率 31% vs 65%」，到這一輪的「晶體管密度 53.5/55%」「英偉達份額 34/8/0%」「ABF 缺口 9.3/14/21%」——<b>同一個名詞在不同口徑下，可以給出方向相反的結論。</b></p>
+<p>所以我給自己定了一條硬規則，也建議你拿去用：<b>看到任何比率或倍數，先問四件事——分子是什麼、分母是什麼、報告期是哪一段、原始來源是誰。</b>四個答不出來，這個數字就不能用。</p>
+</div>
+
+<h2>證據分級說明</h2>
+<p>
+<span class="tag t-verified">已印證</span> 多來源一致，或第三方實測／公司財報／監管文件可查。<br>
+<span class="tag t-official">官方口徑</span> 單一主體（多為華為、拓荊）自報，未經第三方獨立驗證。<br>
+<span class="tag t-indirect">間接</span> 媒體或券商轉述，原始來源未公開，或屬第三方監測而非官方出貨數據。<br>
+<span class="tag t-infer">推導</span> 本報告依既有事實推理得出，非直接引用。<br>
+<span class="tag t-refuted">修正／待核</span> 已被本輪證據推翻、雙方表述衝突、或查不到可靠來源。
+</p>
+
+<footer>
+<p><b>主要來源（2026-10-31 查證）</b></p>
+<p>華為 2026 麒麟媒體溝通會（2026-10-13，上海練秋湖）；華為 Decoding China 2026 / 分析師看東方活動（2026-10-27，上海）；華為雙十一煥新季發布會（2026-10-28）。<br>
+TrendForce：Huawei Scientist Says EDA Tools Pose Biggest Challenge to Tau Scaling Law（2026-10-15 灣芯展，黃宇發言）。<br>
+台積電 2026 Q3 財報與法說會（2026-10-15）；SK 海力士 2026 Q3 財報（2026-10-28）；中芯國際 2026 中期財報與 Q3 指引（Q3 財報定於 11-13）。<br>
+拓荊科技 2026 三季報（2026-10-28）及收購無錫尚積公告（2026-10-15）。<br>
+IDC 2026 Q3 中國智能手機市場跟蹤報告（2026-10-13 初版）；Counterpoint 初步數據。<br>
+美國 FCC 26-50 號命令（2026-10-13 生效）及首次執法公告（2026-10-22）。<br>
+華為與高通專利許可公告（2026-10-05）及高通補充聲明（2026-10-06）。<br>
+Kurnal Insights 麒麟 9050 Pro 裸片顯微照（2026-09-30）；極客灣切片與實測。</p>
+<p style="margin-top:18px; color:var(--text3);">本報告為產業資訊整理與分析，不構成任何投資建議。所有比率、分數、產能類數據請連同測試條件、報告期與口徑一併引用。本專案已多次驗證：同一指標在不同口徑下，足以改變判斷方向。</p>
+</footer>
+
+</div>
+</body>
+</html>

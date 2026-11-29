@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-page-node-id="008gtL4GY0EeMTEUSnQ9xn">
+<head data-page-node-id="lHe1eEDJ7riRSqFItpARNE">
+<meta charset="UTF-8" data-page-node-id="vomMcY9KDuV5B19YF6pgMh">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="X3Dt1fbJm1GDB4L4wEIoLo">
+<title>華為「韜(τ)定律」與麒麟 9050 Pro 深度研究</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --bg2:#111823;
+    --panel:#141c26;
+    --panel2:#1a2431;
+    --line:#25313f;
+    --txt:#e6edf3;
+    --muted:#93a1b1;
+    --dim:#6d7c8c;
+    --gold:#f0a500;
+    --gold-soft:#3a2c08;
+    --cyan:#4cc9f0;
+    --green:#3fb950;
+    --red:#f85149;
+    --purple:#a371f7;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(240,165,0,.10), transparent 60%),
+      radial-gradient(800px 500px at 92% 4%, rgba(76,201,240,.08), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"Segoe UI","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    line-height:1.85;
+    font-size:15.5px;
+    letter-spacing:.01em;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 26px 90px}
+
+  /* ---------- header ---------- */
+  header{
+    padding:64px 0 40px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:44px;
+    position:relative;
+  }
+  .kicker{
+    display:inline-block;
+    font-size:12px;letter-spacing:.22em;
+    color:var(--gold);
+    border:1px solid rgba(240,165,0,.35);
+    border-radius:999px;
+    padding:5px 14px;
+    background:rgba(240,165,0,.06);
+    margin-bottom:20px;
+  }
+  h1{
+    font-size:40px;line-height:1.25;margin:0 0 14px;
+    font-weight:700;letter-spacing:-.01em;
+  }
+  h1 .tau{color:var(--gold)}
+  .sub{color:var(--muted);font-size:16px;margin:0 0 22px;max-width:820px}
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px 26px;
+    font-size:13px;color:var(--dim);
+    padding-top:6px;
+  }
+  .meta b{color:var(--muted);font-weight:600}
+
+  /* ---------- sections ---------- */
+  section{margin:0 0 56px;scroll-margin-top:20px}
+  h2{
+    font-size:24px;margin:0 0 6px;font-weight:700;
+    display:flex;align-items:center;gap:12px;
+  }
+  h2 .num{
+    font-size:13px;color:var(--gold);
+    background:rgba(240,165,0,.10);
+    border:1px solid rgba(240,165,0,.28);
+    border-radius:8px;padding:3px 9px;
+    font-weight:700;letter-spacing:.05em;
+    flex:none;
+  }
+  h3{font-size:17.5px;margin:30px 0 10px;color:#f4f8fb;font-weight:650}
+  h4{font-size:15px;margin:20px 0 8px;color:var(--gold);font-weight:650}
+  p{margin:0 0 14px}
+  .lead{color:#cfdae5}
+  ul,ol{margin:0 0 16px;padding-left:22px}
+  li{margin:0 0 7px}
+  code{
+    background:#1d2733;border:1px solid var(--line);
+    border-radius:5px;padding:1.5px 6px;
+    font-family:"Cascadia Code",Consolas,monospace;
+    font-size:13.5px;color:#ffd479;
+  }
+  strong{color:#fff;font-weight:650}
+  em{color:var(--cyan);font-style:normal;font-weight:600}
+  a{color:var(--cyan);text-decoration:none;border-bottom:1px dotted rgba(76,201,240,.5)}
+  a:hover{border-bottom-style:solid}
+
+  /* ---------- callouts ---------- */
+  .box{
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:linear-gradient(180deg,var(--panel),var(--bg2));
+    padding:20px 22px;
+    margin:20px 0;
+  }
+  .box.gold{border-color:rgba(240,165,0,.35);background:linear-gradient(180deg,rgba(240,165,0,.07),rgba(240,165,0,.02))}
+  .box.cyan{border-color:rgba(76,201,240,.30);background:linear-gradient(180deg,rgba(76,201,240,.07),rgba(76,201,240,.02))}
+  .box.warn{border-color:rgba(248,81,73,.32);background:linear-gradient(180deg,rgba(248,81,73,.07),rgba(248,81,73,.02))}
+  .box .bt{font-weight:700;font-size:14px;letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;gap:9px}
+  .box.gold .bt{color:var(--gold)}
+  .box.cyan .bt{color:var(--cyan)}
+  .box.warn .bt{color:var(--red)}
+  .box p:last-child,.box ul:last-child{margin-bottom:0}
+
+  /* ---------- quote ---------- */
+  blockquote{
+    margin:20px 0;padding:16px 20px 16px 22px;
+    border-left:3px solid var(--gold);
+    background:rgba(240,165,0,.05);
+    border-radius:0 10px 10px 0;
+    color:#dfe8f0;font-size:15.5px;
+  }
+  blockquote .who{display:block;margin-top:9px;font-size:13px;color:var(--dim)}
+  blockquote .who b{color:var(--gold);font-weight:600}
+
+  /* ---------- stat grid ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:24px 0}
+  .stat{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:13px;padding:16px 15px;text-align:center;
+  }
+  .stat .v{font-size:27px;font-weight:750;color:var(--gold);line-height:1.15;letter-spacing:-.02em}
+  .stat .v small{font-size:14px;font-weight:600}
+  .stat .k{font-size:12.5px;color:var(--muted);margin-top:7px;line-height:1.5}
+
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto;margin:22px 0;border:1px solid var(--line);border-radius:13px}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#18212c;color:var(--gold);font-weight:650;font-size:13px;letter-spacing:.05em;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(255,255,255,.022)}
+  td.dim{color:var(--muted);font-size:13.5px}
+  .up{color:var(--red);font-weight:650}
+  .dn{color:var(--green);font-weight:650}
+
+  /* ---------- tags ---------- */
+  .tag{
+    display:inline-block;font-size:11.5px;font-weight:650;
+    padding:2px 8px;border-radius:6px;letter-spacing:.03em;
+    white-space:nowrap;
+  }
+  .t-ok{background:rgba(63,185,80,.14);color:#57d364;border:1px solid rgba(63,185,80,.32)}
+  .t-off{background:rgba(240,165,0,.13);color:#f2b429;border:1px solid rgba(240,165,0,.32)}
+  .t-un{background:rgba(163,113,247,.14);color:#b98cf8;border:1px solid rgba(163,113,247,.32)}
+  .t-gu{background:rgba(139,152,165,.13);color:#a6b4c2;border:1px solid rgba(139,152,165,.3)}
+
+  /* ---------- legend ---------- */
+  .legend{
+    display:flex;flex-wrap:wrap;gap:10px 20px;
+    font-size:13px;color:var(--muted);
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:15px 18px;margin:24px 0;
+  }
+  .legend span{display:flex;align-items:center;gap:8px}
+
+  /* ---------- timeline ---------- */
+  .tl{position:relative;margin:26px 0 26px 6px;padding-left:28px;border-left:2px solid var(--line)}
+  .tl .ev{position:relative;margin:0 0 24px}
+  .tl .ev:last-child{margin-bottom:0}
+  .tl .ev::before{
+    content:"";position:absolute;left:-37px;top:7px;
+    width:13px;height:13px;border-radius:50%;
+    background:var(--bg);border:2.5px solid var(--gold);
+  }
+  .tl .ev.minor::before{border-color:var(--dim)}
+  .tl .d{font-size:12.5px;color:var(--gold);font-weight:700;letter-spacing:.05em}
+  .tl .t{font-weight:650;margin:2px 0 3px;font-size:15px}
+  .tl .x{font-size:13.5px;color:var(--muted);line-height:1.7}
+
+  /* ---------- two col ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+  .col{
+    border:1px solid var(--line);border-radius:13px;padding:18px;
+    background:var(--panel);
+  }
+  .col h4{margin-top:0}
+  .col.pro{border-color:rgba(63,185,80,.28)}
+  .col.con{border-color:rgba(248,81,73,.28)}
+
+  /* ---------- risk list ---------- */
+  .risk{display:flex;gap:14px;padding:15px 0;border-bottom:1px dashed var(--line)}
+  .risk:last-child{border-bottom:none}
+  .risk .n{
+    flex:none;width:30px;height:30px;border-radius:9px;
+    background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.3);
+    color:var(--red);font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .risk .b b{display:block;color:#fff;font-weight:650;margin-bottom:3px;font-size:14.5px}
+  .risk .b span{color:var(--muted);font-size:13.5px;line-height:1.7}
+
+  /* ---------- footnotes ---------- */
+  .src{font-size:13px;color:var(--dim);line-height:1.9}
+  .src li{margin-bottom:5px}
+  footer{
+    margin-top:60px;padding-top:26px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--dim);text-align:center;line-height:1.9;
+  }
+  @media(max-width:820px){
+    h1{font-size:29px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .cols{grid-template-columns:1fr}
+    .wrap{padding:0 18px 70px}
+  }
+</style>
+</head>
+<body data-page-node-id="QzXWQsCdkyXBiKf9KiM6JH">
+<div class="wrap" data-page-node-id="FboRTX0bNayzE1dOMNf7Ot">
+
+<header data-page-node-id="1CMmbFWFTSXtXJ9x8fqy3J">
+  <div class="kicker" data-page-node-id="1yd95otY6qyfJ0UEuFyXyQ">深度研究報告 · 半導體技術路線</div>
+  <h1 data-page-node-id="ecrU8Kcp43j4fYXYNCdZbl">華為「韜(<span class="tau" data-page-node-id="4iqy576BWLDqgtzqivWnu5">τ</span>)定律」與麒麟 9050 Pro</h1>
+  <p class="sub" data-page-node-id="U6JDlJPilK1Ada0uNHwu8y">一顆芯片，兩套敘事。本文把「中國企業首次定義半導體產業新規律」的口號拆成可查證的零件：哪些是官方披露、哪些有第三方向接印證、哪些至今沒人驗過。</p>
+  <div class="meta" data-page-node-id="9LIGKfVi4MW5at9WZDt3N2">
+    <div data-page-node-id="3JKTAu3AnDmv5DKv0V13fZ"><b data-page-node-id="xHgh8DklTNC0IuOkUYH7Bj">報告日期</b>　2026 年 9 月 10 日</div>
+    <div data-page-node-id="Gepw7e0mcmVHQWXZNszRrI"><b data-page-node-id="2kRLFIwIsCa1qYjbsGgR65">事件窗口</b>　2026-05-25 → 2026-09-07</div>
+    <div data-page-node-id="EqdmCbA3f5DD98Wz8AkXmc"><b data-page-node-id="uBZNwaFC2LZdwt40Ev3Fa7">資料範圍</b>　官方披露 / 學術預印本 / 主流媒體 / 行業分析 / 公開質疑</div>
+  </div>
+</header>
+
+<!-- ============ 摘要 ============ -->
+<section id="summary" data-page-node-id="cRvf6071Hix13c40CXTGJV">
+  <h2 data-page-node-id="WFdyjHpBLD664BRF31mJqY"><span class="num" data-page-node-id="Cqji93ftU7G1KGQVOfyvis">摘要</span>三句話看懂全局</h2>
+
+  <div class="box gold" data-page-node-id="M193qGtpptuBJO92d8THid">
+    <div class="bt" data-page-node-id="wckylDlljL8UopHXZuwWgj">◆ 一句話結論</div>
+    <p data-page-node-id="4hQIA2Oa4y0Bt9zo2Gl0UY"><strong data-page-node-id="FuzEQOnqD0IC2nD42NHuP4">「韜定律」是一套真實、有效、但被過度命名的工程方法論；麒麟 9050 Pro 是一次真材實料的架構突圍，而非製程突破。</strong>它證明了「不靠 EUV 也能大幅提升能效」這條路走得通，但「定律」二字、以及「2031 年等效 1.4nm」這類跨口徑對比，仍然是尚未被學界與第三方驗證的<em data-page-node-id="jHdfGyIvG2nQAHG4RDWWB7">敘事資產</em>，而不是已成立的事實。</p>
+  </div>
+
+  <div class="stats" data-page-node-id="inwzF9r4BfO5cRZNxGok9j">
+    <div class="stat" data-page-node-id="ylq8BT2C6k1apTDGqQFeHS"><div class="v" data-page-node-id="jezwXoLkbgtEwTmAMC6OFn">+55<small data-page-node-id="1hVX2WP5YKN3ArBXazdjRB">%</small></div><div class="k" data-page-node-id="jRSNz4qxjqKoQpmq9JEKai">晶體管密度<br data-page-node-id="zQHzwJ2o31Ee9FLlBmwIz6">1.55億 → 2.38億 /mm²</div></div>
+    <div class="stat" data-page-node-id="kBq2MjRylJfMj3r7Cqndxd"><div class="v" data-page-node-id="SZu9pkzGOsvTrQyF5VXywR">−41<small data-page-node-id="gaXJ4CmAGClI6v9wurGnGN">%</small></div><div class="k" data-page-node-id="T1T5BOkGYfwiatGX3zjxld">同性能下<br data-page-node-id="LGLeYvqDOccry8xyp7GCO2">CPU 性能核功耗</div></div>
+    <div class="stat" data-page-node-id="CdifBbszLi6EUvtXPBRUlp"><div class="v" data-page-node-id="W6GnZm2E6cJTJnTRMvSeVv">381<small data-page-node-id="CFYQbAlDA2OBKE4p5NaLdR">款</small></div><div class="k" data-page-node-id="Q9JxGg5MtZoaWETKkRIKGZ">六年內基於韜定律<br data-page-node-id="SCAAFmXvi3GrT2UmNZlAm1">已量產芯片</div></div>
+    <div class="stat" data-page-node-id="YvJphQuTdhaRzVOvNHsijs"><div class="v" data-page-node-id="UqYF451DWST22nNqq5nlKe">3.1<small data-page-node-id="hz2qU8fqq90qn2FVqZ7jCA">GHz</small></div><div class="k" data-page-node-id="0WFNRAKWNq7Bm28UEIHkiC">性能核峰值主頻<br data-page-node-id="zW4bNaaHXNG0Q8uamiyiRg">麒麟芯片首次破 3GHz</div></div>
+  </div>
+
+  <p class="lead" data-page-node-id="TJYaErvwsMx7HGuNYnucgB">故事有三條線，彼此咬合：</p>
+  <ol data-page-node-id="7eHaIOpafMu9kfu2MF7FJl">
+    <li data-page-node-id="3m2HJRpxDWjHVJCSgRLBk6"><strong data-page-node-id="eqNRhN8mL1PfhOwpgo1lib">理論線</strong>——華為何庭波 5 月 25 日在 IEEE ISCAS 2026 上提出韜(τ)定律，主張以「時間縮微」取代「幾何縮微」，核心指標從納米（空間）換成 τ 時間常數（延遲）。之後 7 月 4 日、9 月 4 日連發兩篇預印本補充實測數據。</li>
+    <li data-page-node-id="WBtwPhvOzuyJZrKrGWmL0p"><strong data-page-node-id="QtIME6VpY8UhCl0LnSmaxr">產品線</strong>——9 月 7 日，首款完整落地邏輯折疊的<strong data-page-node-id="7y9Cm6KCSCDwQbJ9RwVXZJ">麒麟 9050 Pro</strong> 隨 Mate XT 2 三折疊手機發布，時隔六年重回旗艦發布會。官方稱整機性能提升 42%，同時功耗顯著下降。</li>
+    <li data-page-node-id="uZMIDmEyg1vDYT1mGf4SIH"><strong data-page-node-id="aDz6TJcyGi1qsg6zSDOrsv">爭議線</strong>——從 5 月吵到 9 月，焦點從「這算不算定律」轉移到「良率、成本、EDA 工具鏈能否支撐代代複製」。爭議沒有消失，只是換了戰場。</li>
+  </ol>
+
+  <div class="legend" data-page-node-id="xKeAFYwQpuUusaDPklGocD">
+    <span data-page-node-id="rNZHump3Xdg5542PjnRjAE"><span class="tag t-ok" data-page-node-id="rh2cJrN06KACZAOUfvDezM">已印證</span>有官方與媒體雙重確認的公開事實</span>
+    <span data-page-node-id="AB9E83mOd66FcgYmNTpr4S"><span class="tag t-off" data-page-node-id="ZE5JMHoBfVtDZRD79tCWRZ">官方口徑</span>華為 / 華為論文自報數據，未經第三方獨立驗證</span>
+    <span data-page-node-id="HP6DBkgegtLkJlQ50nMs7i"><span class="tag t-un" data-page-node-id="khGwM7q3r4WHKCR6amCasW">間接</span>第三方機構、工程機洩露或推測性數據</span>
+    <span data-page-node-id="gnuRA2WlgFAkZoRkxXR1oL"><span class="tag t-gu" data-page-node-id="mRUYEYOWtg5ZqWsicCFRmI">推測</span>供應鏈、分析師推測，官方未確認</span>
+  </div>
+</section>
+
+<!-- ============ 一、韜定律 ============ -->
+<section id="tau-law" data-page-node-id="fSwE7OmbTLBvHmCN2C87Kw">
+  <h2 data-page-node-id="dG7hF5nLF0tsbWuXW122ir"><span class="num" data-page-node-id="7hnCuoXRh4IrCRd7xIGvwq">壹</span>韜(τ)定律：把「空間競賽」換成「時間競賽」</h2>
+
+  <h3 data-page-node-id="EwKIxat6jeJ57JqOdfSG0c">1.1 名字裡藏著兩層意思</h3>
+  <p data-page-node-id="yTL9F3s3qwWV0jAoWAgd14">「韜」這個字選得相當講究，同時承載了兩件事：一是希臘字母 <code data-page-node-id="ZzfY1NhmCA4S5iXyQtugx3">τ</code>（tau）的中文音譯；二是「韜光養晦、厚積薄發」的東方意涵——不硬拼先進製程，而是深耕系統優化的長期主義。</p>
+
+  <h3 data-page-node-id="8wesIvQ27QyxjBChJmA0Nj">1.2 核心主張：性能 ∝ 1/τ</h3>
+  <p data-page-node-id="SsgXFZRBnXAVhjYvJxmYHX">摩爾定律的衡量單位是<strong data-page-node-id="RKjji9PoINhZcyxfDIURsB">納米</strong>——晶體管做得多小。韜定律把尺子換了：衡量的是 <strong data-page-node-id="s1WtaWDKdLbkvd2H01l2j3">τ，電路中信號從輸入到穩定輸出的延遲時間</strong>。官方給出的核心邏輯可以壓縮成一句：<code data-page-node-id="Vl3EFWVHE9cGCDSi4TBt9q">性能 ∝ 1/τ</code>。τ 越小，信號跑得越快，性能與能效越高。</p>
+  <p data-page-node-id="he27vaRpfBJBLXFhqyLQaB">換句話說，芯片進步的本質被重新定義為——<em data-page-node-id="Bu9Ug7pImHwN6O9CFr3A3F">不斷壓縮「完成任務的時間」，而非單純縮小「器件的尺寸」</em>。</p>
+
+  <div class="box cyan" data-page-node-id="O4CMQO7vPcSgRbmCCCxU8j">
+    <div class="bt" data-page-node-id="PWM5coS11FQfWXobkUdMNL">◇ 一個好用的比喻（央視網版）</div>
+    <p data-page-node-id="z3XD4fI0CPfcm7LuRPerTM">摩爾定律像<strong data-page-node-id="U8VMhKHSS8M2Kz8KG2kF58">空間折疊</strong>：房子越蓋越小、樓越蓋越密、路越來越窄，靠「擠」提升效率。韜定律的時間折疊，則<strong data-page-node-id="XT1n5a6sd3GGi870vn1pOz">不動建築本身，改去重新設計交通系統</strong>——拉直主幹道、減少繞路、修高架與快車道、優化信號燈，讓代表信號的「車流」跑得更快、延遲更低。</p>
+  </div>
+
+  <h3 data-page-node-id="iqCSzZkExONrFaPiiPLNFu">1.3 四層協同：τ 不是一層的事</h3>
+  <p data-page-node-id="MmHvheECeJzGIsvkTn0L8q">這是最容易被忽略、卻最能說明「為什麼它比單純封裝堆疊更完整」的部分。韜定律要求在四個層級同時壓縮 τ：</p>
+
+  <div class="tw" data-page-node-id="ZBXJa5HaZCGAEQXNersHmW">
+    <table data-page-node-id="jqRshLmZuyhqJwTtEMf6XI">
+      <thead data-page-node-id="Jxq1g9ZqKSJtC9UUi1Zdng"><tr data-page-node-id="TRNFZodYYR4hKamF2t4W0Z"><th data-page-node-id="f3Ne3yaUdRTaCEHxEKctkV">層級</th><th data-page-node-id="uAorxegmevH3pxbtZYvvXL">核心任務</th><th data-page-node-id="fmBuFy2gLu9I8jr2NLc5u1">關鍵手段</th></tr></thead>
+      <tbody data-page-node-id="P9S1emok2M2DmvHPdtUcJA">
+        <tr data-page-node-id="HLuvjnyZUpzxUxqGGnM914"><td data-page-node-id="OyWcLJtEij1q3Og5CkXix1"><strong data-page-node-id="uhC0aiOEBX5Zsxl7Ky2CZo">器件層</strong></td><td data-page-node-id="R5rEBTxqxj8GpTkTZ7AyeX">從物理底層縮微器件級 τ</td><td class="dim" data-page-node-id="QTADyNYx6zNMZlbAYrLZAt">優化晶體管結構與互連電阻、寄生電容（τ = R×C）</td></tr>
+        <tr data-page-node-id="fW7VqbDHouEKlBFyS82qdb"><td data-page-node-id="zd1bakYMzhm7q0Zu29xsBq"><strong data-page-node-id="H8U40Qp03khQ7wMCtGoJVL">電路層</strong></td><td data-page-node-id="R6k68GWs3ELN0zkpoaegUB">突破平面布局的物理邊界</td><td class="dim" data-page-node-id="z8pq2jc9CPcpXIHsOPItzl"><strong data-page-node-id="ck6nKYFZtBY1EtU0b4I4DI">邏輯折疊（LogicFolding）</strong>——縮短關鍵路徑走線，降低 R、C 負載</td></tr>
+        <tr data-page-node-id="DLBluR6tKx4VxQDWigiEQz"><td data-page-node-id="xFNDZu728Cg64bpW1otGcn"><strong data-page-node-id="DW0Fi3F8r9iZGNzyKUAqV8">芯片層</strong></td><td data-page-node-id="fGsYWLVhUGRLc82t7jwIsm">降低端到端執行時間</td><td class="dim" data-page-node-id="W4FoCnqfIbJzkCMdlFegCc">軟體 × 架構 × 芯片全棧協同，細粒度控制指令流與數據流</td></tr>
+        <tr data-page-node-id="CnDzEEiAstITTqsixU30nC"><td data-page-node-id="kYjmN8J5ZjpoHEopyRSFW7"><strong data-page-node-id="qEvpmrXic0Nw8gkRAy1VJ8">系統層</strong></td><td data-page-node-id="mrbGcOt5nEUglwjxabkHh8">降低系統通信時延</td><td class="dim" data-page-node-id="xcOWJz61rk253n0WPJDqhi">自研<strong data-page-node-id="tCxIJWK7CjxuSmfPCspWxQ">靈衢總線</strong>，重構互聯協議，實現超節點統一內存編址</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 data-page-node-id="YxnIogcxSwJ78YzyClyglT">1.4 邏輯折疊：把「平房」改成「複式」</h3>
+  <p data-page-node-id="uWnv0xBJmPL32VQBPDUY0o">這是電路層的核心技術，也是整個敘事的心臟。晶圓對晶圓混合鍵合，把兩層有源芯片垂直疊起來，中間打通垂直互連通道——通俗比喻就是給芯片內部加裝「電梯」，讓長距離的水平繞路，變成短距離的垂直跳躍。</p>
+  <p data-page-node-id="98t4gwiKHwzd6YOOpwezpb">官方披露的量化收益（來自 9 月 4 日論文）：</p>
+  <ul data-page-node-id="IIEarNVJcgGKKrE808Gqkg">
+    <li data-page-node-id="3vu3x0wDBEbnvvCDU1K3ig">典型核心走線長度縮短約 <strong data-page-node-id="wgGIFIUhrA5End6Kj0GmFG">20%</strong>，部分關鍵路徑最高縮短 <strong data-page-node-id="V5WnbzAmSIMJ3MS7IlcJEt">70%</strong>；</li>
+    <li data-page-node-id="kY9nLrOo20nMtAl4eBYfPz">時鐘緩衝器數量從 <strong data-page-node-id="1RB6CQikDCqVHf9uf3VVT0">4.36 萬個砍到 1.9 萬個</strong>（時鐘網路是最耗電的信號網路之一）；</li>
+    <li data-page-node-id="KyamyHaX5JUkBOLPgxgGaF">混合鍵合間距 <strong data-page-node-id="w5XrCGykDUdy2r2PDdfWr8">1.5 微米</strong>，約 <strong data-page-node-id="PEZ0HMW0Q2PI8ylEHkNmDp">5,000 萬個</strong>垂直互連（其中約 500 萬–1,000 萬用於信號通信），且<strong data-page-node-id="sDfu0EsfcDvxMHpkpAnY5m">基於 40nm 級成熟工藝設備實現</strong>。</li>
+  </ul>
+
+  <div class="box" data-page-node-id="E6V5h5eEFtjOtfYJHIz2Is">
+    <div class="bt" data-page-node-id="adp7mXcKzVRJJhCjn0e8bY">◆ 三篇論文的推進節奏</div>
+    <ul data-page-node-id="RnYBiQZlRfo9WQdazdcPgw">
+      <li data-page-node-id="FUGQZIm9qHEmPB8dgvkVJP"><strong data-page-node-id="OWhCZn6V75J0zJiv3Cbdrn">V1（5/25）</strong>《多層電子系統的時間縮微理論》——在 ISCAS 2026 首次提出，回答「是什麼」。</li>
+      <li data-page-node-id="R7oDKmQyJuoEWzEYAEtkAu"><strong data-page-node-id="2DhCQP0dY4Wjpqd8FKNISJ">V2（7/4）</strong>擴充為八章，首次公開麒麟 2026 與麒麟 9030 Pro 在同一製程節點下的對標數據，首提「齒比」概念與 2026–2029 四代路線圖。</li>
+      <li data-page-node-id="8eHHZsbqVh47DVeyQ87rzm"><strong data-page-node-id="QO2UEsX4q2nUuqKyvZk10L">V3（9/4）</strong>《Huawei's τ Chip Was Supposed to Melt?》（華為的韜芯片本應熔化嗎？）——直接迎戰 3D 堆疊最本能的質疑：<em data-page-node-id="sGiUZBCM1hweeMuJpZw1R8">堆得越密，一定燒得越狠</em>。</li>
+    </ul>
+  </div>
+
+  <h3 data-page-node-id="HXFTB9O2hibngzvWRIpqrR">1.5 反直覺的核心：為什麼更密反而更涼？</h3>
+  <p data-page-node-id="UVU5RNey4HbWPPEFD41xXQ">V3 論文給出的答案是功耗公式的一個關鍵事實轉變。在動態功耗 <code data-page-node-id="yF1MzzDR5UHU0vdp22WQyT">P = α·C·V²·f</code> 中，先進工藝下<strong data-page-node-id="pNgU8lYzdsMR61yUvG4tMW">電容 C 已由導線而非晶體管主導</strong>——芯片裡 80% 以上的能量不耗在計算上，而耗在金屬走線的「數據搬運」上。</p>
+  <blockquote data-page-node-id="zryRZDzUMsZilCrq7o6vfF">
+    上班族一天的能量消耗，大頭花在通勤上，不在伏案工作上。
+    <span class="who" data-page-node-id="4w7lXc0Esbgz7LHZFEGasZ"><b data-page-node-id="QDw7x5klP82EYKPnEBuD5W">何庭波</b>　韜定律 V3 論文中的比喻</span>
+  </blockquote>
+  <p data-page-node-id="oJJsOCCBobzmxgeMrLe2PH">邏輯折疊做的，正是把長距離水平走線變成垂直短連線。走線變短 → 互連電容開銷下降 → 電路可以進一步降壓 → 而動態功耗與電壓<strong data-page-node-id="gPLeM76PXoyDiJ8itAnKEo">平方</strong>成正比，收益被二次放大。</p>
+
+  <div class="tw" data-page-node-id="U6mAauVwJ9LOKG2G4XoWUc">
+    <table data-page-node-id="Ed3Iq6SUVLsMHp8Xsbhohl">
+      <thead data-page-node-id="V6b38AdaZtG2nGViOsvz20"><tr data-page-node-id="r1rWv2u6d0UiOCsWtl7axE"><th data-page-node-id="6HFAQ421g05L0hnrVAhMtd">模組</th><th data-page-node-id="waeDM5aiI8z74ce4WDhsGW">同性能下功耗變化</th><th data-page-node-id="on5fqo3n6rGrlWgXLES4Hu">具體條件</th><th data-page-node-id="XqeJdEzZLVNQMVBGcjlHfB">可信度</th></tr></thead>
+      <tbody data-page-node-id="BDGzI4cVa9wH3LfDYcyxP9">
+        <tr data-page-node-id="9tvwEViWIBBe9UsEUFngkC"><td data-page-node-id="KKMli9ZCOFrRfBDtQOjUeC">NPU</td><td class="dn" data-page-node-id="uQDgyRACzC7HUB32wLNG5B">−66%</td><td class="dim" data-page-node-id="YGzEuIyQ0OBBobzHtcLoXu">29 TOPS 算力不變，頻率降 63%，電壓 0.85V → 0.55V，功耗密度降 73%</td><td data-page-node-id="UBOT06ytg03eoCkXNmqCs1"><span class="tag t-off" data-page-node-id="OXyAXbV3JUADESer74sTTG">官方口徑</span></td></tr>
+        <tr data-page-node-id="6OzFtptpVh6KxfA6KKwLWX"><td data-page-node-id="CvWjTVLYfnRstO9qThniiy">GPU</td><td class="dn" data-page-node-id="qDsGbIvDaUaONZ6u9BuM38">−58%</td><td class="dim" data-page-node-id="nSE0QdwbqcJWhwvyPaPtLO">相同 61 幀/秒性能下，電壓降約 200mV</td><td data-page-node-id="4nfIREaIfGYJzgAYh1lrAq"><span class="tag t-off" data-page-node-id="fbrZbHQq5advgkaXq7w5py">官方口徑</span></td></tr>
+        <tr data-page-node-id="Wen2xwqAwLkmRUpl12SNcp"><td data-page-node-id="6VGVXEcET0JbwdrKFYbCMl">CPU 性能核</td><td class="dn" data-page-node-id="xiv9cabMkYsHUf67VCtC4d">−41%</td><td class="dim" data-page-node-id="w1CswYwPvE2qmmGkTUW3Hp">工作溫度反而更低</td><td data-page-node-id="rRawQFdAcF4F9BZem7gj6X"><span class="tag t-off" data-page-node-id="neBiw4SIHdF2kYsoXqoTGm">官方口徑</span></td></tr>
+        <tr data-page-node-id="5MFZFOEwNB4RhRFqShZnk7"><td data-page-node-id="CXINdDgcpKmSosqFOTgctB">DSP（第一代折疊）</td><td class="dn" data-page-node-id="INh8Mi6HFa7ydTeYjypEPR">−25%</td><td class="dim" data-page-node-id="6pIIhjEhH6MKIvHTVtpBLl">但面積縮 40%，導致功耗密度<strong data-page-node-id="4h8a4GFnnt3bUTUoiBlw8l">反升 24%</strong>；第二代才壓到低於平面設計</td><td data-page-node-id="hwaH7u4HO7UpGWmRuk0NUu"><span class="tag t-off" data-page-node-id="z2VJwZsXUBHzBlrcoQwU5Y">論文自曝</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box warn" data-page-node-id="4dJ6475tUR9MSHluklCU5F">
+    <div class="bt" data-page-node-id="N1h3pVrnNGAvw0fjqr0PSx">⚠ 論文自己劃下的紅線</div>
+    <p data-page-node-id="2dhDANQvhD6JYKBmd9mgzc">何庭波明確指出：<strong data-page-node-id="pZJEXlX9pK8sL2WEBrIE8Y">τ 定律是「時間縮放定律」，而非「能量縮放定律」</strong>。若設計者把節省下來的時間全部用於提升頻率，芯片反而可能更耗電。<strong data-page-node-id="ZlvDI7WsqH8DaLuKBpprWY">低溫是工程師主動取捨的結果，不是技術自帶效果。</strong>滿載跑滿算力時，功耗密度依舊會抬升。</p>
+    <p data-page-node-id="ueH72Ntx9pvJ5SmDfun6PF">此外，論文明確承認：混合鍵合間距、晶圓翹曲、納米級對準、EDA 工具適配等工程難題，仍需未來<strong data-page-node-id="gFd41AmR69rwpVUs3dSbdG">三到五年</strong>持續攻關。Torus 式的「低溫」敘事是有條件的。</p>
+  </div>
+
+  <h3 data-page-node-id="RNOSUjjpwQ4vLNcBzOjqSO">1.6 路線圖：從 1.5μm 到 480nm</h3>
+  <p data-page-node-id="8hTKv2HYNyIHFEguqyHyN2">V3 論文披露的三維互連間距路線圖，被產業界解讀為本輪最重要的信號——它把競爭主戰場從「光刻精度」搬到了「鍵合精度」：</p>
+  <div class="tw" data-page-node-id="3DiRJaQtlZFYUIvFBjRf2z">
+    <table data-page-node-id="LFDNHDMTJYcY5K8q0QPnPT">
+      <thead data-page-node-id="s4ofcgI0dEKluxEG0A1th5"><tr data-page-node-id="nEVzTYqNuY7TuDgcXzazvE"><th data-page-node-id="f5Lcf4M34DeVuDMnH546Bn">節點</th><th data-page-node-id="LfZKY5vBPHjHQixQrACAit">鍵合間距</th><th data-page-node-id="2ncMgAoJscKweAzI2fjEvw">垂直互連數量</th><th data-page-node-id="MdEq8ZoE83QGDcP6ntYeXQ">狀態</th></tr></thead>
+      <tbody data-page-node-id="z5DpRbXiFO89Lo3EZBjXpA">
+        <tr data-page-node-id="cYcBnaB28xTIAaPnkSIgB2"><td data-page-node-id="iAsv6CelwHwqRRRvso6dKS">麒麟 2026</td><td data-page-node-id="UHvfLaZA5kxhBVGdstfhq6">1.5 μm</td><td data-page-node-id="7UfSYJi7sT09GvcIuNwD3m">5,000 萬</td><td data-page-node-id="aSx89nublWAUytfZ3s3YWR"><span class="tag t-ok" data-page-node-id="yLTSsEtYKRzr0oRhqOsEAk">已量產落地</span></td></tr>
+        <tr data-page-node-id="ZWiIUgDmoIhe0qjCcjtzgm"><td data-page-node-id="qM4b1yYIGkYUNsbips9WsN">麒麟 2027</td><td data-page-node-id="cgUndcjVrczXfwKFMCKlht">1 μm</td><td data-page-node-id="jkjsyyFVIOl5QOKP8ayQSl">&gt; 1 億</td><td data-page-node-id="CiCXIgHcUSsMu7ifCmr1T5"><span class="tag t-off" data-page-node-id="LwLpyQxPFF8xCsmSKWX4FU">稱已流片</span></td></tr>
+        <tr data-page-node-id="EAan5uAHFEy39JKsoZKehJ"><td data-page-node-id="svoiCsPlZcf6wfAWoMZKhQ">三年內</td><td data-page-node-id="2jjvH7dimH2b2RgCEy5WyE">720 nm</td><td data-page-node-id="ZLmHlOIX97v0FeZ0fxuOwT">&gt; 2 億</td><td data-page-node-id="CqFLzIfnPQAPcYF5xIR2yt"><span class="tag t-gu" data-page-node-id="vkGGoKBaISrkU8iV1zahsJ">規劃</span></td></tr>
+        <tr data-page-node-id="aoHtmRT2cqg5XJVDRSsQ8F"><td data-page-node-id="A6HQECmopMu4frbsEko2Tq">更遠期</td><td data-page-node-id="10d1ljZUQnKTDjlgBTQHOd">480 nm</td><td data-page-node-id="WKkr3pR7a7SPCoCywpnl1G">—</td><td data-page-node-id="dIFwbwuJLnbieGSjPrsqHD"><span class="tag t-gu" data-page-node-id="De9kVtDsf5wQWpkRjjA3x1">規劃</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p data-page-node-id="WlGBRAEY1Urwln40TDOA5B">與此配套的宏觀目標：<strong data-page-node-id="ceneC77OUfMVqXFdb7GJpq">2031 年，基於韜定律的高端芯片晶體管密度將達到 1.4 納米製程的同等水平</strong>；2035 年硬件集成度提升逾 100 倍。</p>
+</section>
+
+<!-- ============ 二、麒麟9050 Pro ============ -->
+<section id="kirin" data-page-node-id="llvHHzHc4FGAPefboUwAGT">
+  <h2 data-page-node-id="ys16AVwvnUde9rt3RlZCoX"><span class="num" data-page-node-id="AErnyqox4fsJp4o2eAiJ7G">貳</span>麒麟 9050 Pro：規格解剖</h2>
+
+  <p data-page-node-id="FXTapRbz6f1DRznTtaX1WG">發布時間 2026 年 9 月 7 日，廣州。首發機型 <strong data-page-node-id="ClLV7jYkuT3A4hsR0nWoce">Mate XT 2 非凡大師</strong>（三折疊），同步首發 <strong data-page-node-id="Am7kqsJuRRPDhJzJo4fY9m">HarmonyOS 7</strong>。這是繼 2020 年 Mate 40 發布會之後，華為時隔六年再度在旗艦發布會上詳細解讀麒麟芯片，也是時隔六年重啟發布會全球直播。余承東在介紹參數時一度哽咽，用三個詞概括：<strong data-page-node-id="CHMgt9HsWB9eH1Dshc0suN">Super fast, Super intelligent, Super cool</strong>。</p>
+  <p data-page-node-id="PsWE4V7GjZVDa2BHBQNH4H">論文中的代號為「麒麟 2026」，商品名為麒麟 9050 Pro；對標上一代為麒麟 9030 Pro。</p>
+
+  <h3 data-page-node-id="oJmYf6NCcRZyeGpWGTAtEv">2.1 三大計算單元</h3>
+  <div class="tw" data-page-node-id="yuZ9AF90JPvyG1Jm8ip9m2">
+    <table data-page-node-id="A5mm0VYxkYPzIytOvnHEQO">
+      <thead data-page-node-id="BdXM8D01X11TtolUWBQMey"><tr data-page-node-id="Pfx56PtCpY1cgn5poJtdbY"><th data-page-node-id="Xfj3EGkA30Dym9X2WvTvCx">單元</th><th data-page-node-id="3dQbvEpbR1okxqraLRDIuB">架構</th><th data-page-node-id="BZmXVeMlWxiIVMS2CLiFTx">官方性能主張</th></tr></thead>
+      <tbody data-page-node-id="gtVzvqL3zr71FhzDLmalO4">
+        <tr data-page-node-id="IDsG2aRL6VKk5MnfETq0jX">
+          <td data-page-node-id="VfGC8ic2A3T4p6IWJp23Gp"><strong data-page-node-id="l7cNBTDwrE9ae6ota0a3cw">靈犀 CPU</strong><br data-page-node-id="IHDivtefjtq4IPnDQRHFUj"><span class="dim" data-page-node-id="Uuiqb05H1jAqHP5b0gA3mP">LinxiCore</span></td>
+          <td class="dim" data-page-node-id="QILsPZjlMPcv35e3ZdiCCN">9 核四叢集：1 超大核 + 2 性能大核 + 4 能效大核 + 2 小核；支援<strong data-page-node-id="YEu2rD3fI6vYQEuKXlC7vS">超執行緒</strong>；另內建微核處理熄屏顯示</td>
+          <td data-page-node-id="B2nHC3lcvtJ8VKQkzzp9xv">峰值 3.1GHz（麒麟芯片自 2023 年 9000S 以來首次突破 3GHz）<br data-page-node-id="IopZcdUQ4c9s5qQ4ykRKKB">單核峰值 <span class="up" data-page-node-id="BAgCApEpgvfTmPdLgq0kmt">+24%</span>／多核並發 <span class="up" data-page-node-id="UqsYH34oieI63957sHdRAL">+52%</span></td>
+        </tr>
+        <tr data-page-node-id="DysW5z6eH72ifoeN5xQQ9V">
+          <td data-page-node-id="OuhsPYkb0XqbvGqGepDxDW"><strong data-page-node-id="CpVqt4xXvP5a0J5hpzd4vl">馬良 GPU</strong><br data-page-node-id="a3Agu4VbW8Z6ltVCFOFSIP"><span class="dim" data-page-node-id="2miTJL4uoytTkAxVQGeGsE">Maleoon</span></td>
+          <td class="dim" data-page-node-id="vZL8hwAXwcRRm96qoaNXUx">計算單元與緩存雙雙翻倍；硬件級實時光線追蹤</td>
+          <td data-page-node-id="gddG9rqgnueEoHqRO4pVcN">渲染性能 <span class="up" data-page-node-id="0PtJKe1XcdDszx3vtAh0tR">+142%</span>；光追速率 5,000 萬線（50 MRPS）；4K 多軌視頻導出 <span class="up" data-page-node-id="HXAhhA8QvdFaTxXgPlHY6X">+40%</span></td>
+        </tr>
+        <tr data-page-node-id="ieZVZowscB7qETHZ4FUodu">
+          <td data-page-node-id="a3F1i1BdXGguj7Zlv2x1TB"><strong data-page-node-id="kROPJWtij2YKNmsY2uZyww">達芬奇 NPU</strong></td>
+          <td class="dim" data-page-node-id="buvKUYeTbFlfPQrjPCopDg">支援多尺寸大模型本地部署，多級存算協同優化</td>
+          <td data-page-node-id="CVnfxkvp0o2nio0agnzJPD">行業首次端側落地 <strong data-page-node-id="zvC8dRiVkzvbUDJaQAgLjE">MoE 全模態大模型</strong>（總參數 300 億 / 激活參數 20 億）</td>
+        </tr>
+        <tr data-page-node-id="DYMKa2daD3p5iCGADXKi2g">
+          <td data-page-node-id="HGGwH8lvirLAf5otNDpoyH"><strong data-page-node-id="SLHYebEtpFivifrPmvk5pA">巴龍基帶</strong><br data-page-node-id="24aLwG464eDuyOhZOixzvS"><span class="dim" data-page-node-id="bBMEBKHTsiPdWeDZ3JAS31">Balong</span></td>
+          <td class="dim" data-page-node-id="fseRFg8bgsxTfiyGG0FYCh">天地一體融合通信架構；低軌寬帶衛星能力內置（待衛星發射啟用）；支援天通衛星通話、北斗衛星消息</td>
+          <td data-page-node-id="sUV2Opvn21X5EdlAvqWNTL">空口速率與尋呼成功率 <span class="up" data-page-node-id="RymBof62Bjj2B5R7CNT0V9">+42%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 data-page-node-id="ciXRMkOJKHs3gEwshAP9PI">2.2 封裝、內存與安全</h3>
+  <ul data-page-node-id="SaeFAP5X0YNM12PeSFfVOo">
+    <li data-page-node-id="dKMUuL8tnxqA18465a9qfu"><strong data-page-node-id="E7F86QfdDrrzFevhMfILPY">封裝</strong>：1,295 Ball 的 POP 封裝；兩層有源芯片 + 約 1.5μm 間距混合鍵合。</li>
+    <li data-page-node-id="apVJBYEE3PzK5vb0CJuTni"><strong data-page-node-id="oOTDGgBrKYZFbkASiHpxxn">內存</strong>：支援 <strong data-page-node-id="41xfA07F1hJOF3XSHPsOEB">LPDDR6</strong>，低功耗設計與 RAS 功能較 LPDDR5X 明顯提升。</li>
+    <li data-page-node-id="VOAXcJWYgH3wZ6GOAdkvCt"><strong data-page-node-id="IuGlF4OjrYmMUM2QFQjjm4">安全</strong>：移動安全處理器 + 獨立安全芯片，支援<strong data-page-node-id="75oL1zV23ah4zEUp9j6mHy">後量子密碼算法檢測</strong>，通過 EAL5+ 認證。</li>
+    <li data-page-node-id="j7PAqAkkJCy5lZwFEGr0e9"><strong data-page-node-id="NgDUzd54QWRzvF4d7qGvjO">散熱</strong>：熱源三框分布，均熱板 + 高導熱石墨烯，實現熱量跨軸傳導；官方稱遊戲溫升較上代下降 <strong data-page-node-id="mFHrN1WNyU7l2VWX9AWRD9">2.5℃</strong>。</li>
+    <li data-page-node-id="7vSRSvzu02Y9KzG9nQSZGy"><strong data-page-node-id="CPUILM8Q9DiKHQLW0Yb1R5">整機</strong>：Mate XT 2 整機性能較上代提升 <strong data-page-node-id="SxKoFYFe3ZDQxF2Gjz9xSA">42%</strong>（軟硬芯雲深度協同之結果）。</li>
+  </ul>
+
+  <h3 data-page-node-id="H9u1LGHIql86T6SeMhEYAh">2.3 首發機型關鍵規格</h3>
+  <div class="tw" data-page-node-id="zEUyRrYNdmTpB4uOp8CUzH">
+    <table data-page-node-id="NfZX76EYxKZsOI19A0CDOj">
+      <thead data-page-node-id="NClMuztzLgHKHzTWsdILIU"><tr data-page-node-id="z0cQ3QYQ3fYsTp0oXCSHj2"><th data-page-node-id="FEDWwKVvnat2FZzYOFSViT">項目</th><th data-page-node-id="57U9HjDoBU2DhPu5KCeU1a">規格</th></tr></thead>
+      <tbody data-page-node-id="n4txwvb6pQ5fJrIkXkQDwc">
+        <tr data-page-node-id="GbWPJIEnoott0546m0noSj"><td data-page-node-id="tJyatjOTEtkw69y0kyR1ID">形態</td><td class="dim" data-page-node-id="tCyrDfEvt0p9116jU9Dxk5">展翼三折疊，展開 10.2 英寸 3K 屏，摺疊厚度 3.5mm，重 299g</td></tr>
+        <tr data-page-node-id="4qaBa0a8gmxMroTIBrKgJg"><td data-page-node-id="IyQfsOCot0eqwfxX8mmYkf">系統</td><td class="dim" data-page-node-id="VddGnCa8eGh18IvMqF9oDq">HarmonyOS 7（全景多窗支援三窗並行）</td></tr>
+        <tr data-page-node-id="7CLyZdgE1RjrwABm3jcBC1"><td data-page-node-id="K8ZSifDwIv9R8EBz23NGM1">防護</td><td class="dim" data-page-node-id="tENZRoA2No3XWsAaNfmnL5">首款支援 IP58/IP59 防塵抗水的三折疊手機；玄武超可靠三折疊架構</td></tr>
+        <tr data-page-node-id="vL6hoUqz7st0uTe3kLrVrk"><td data-page-node-id="be2ACHdNIWEYhBBD4VpvmA">隱私</td><td class="dim" data-page-node-id="FdVInwQ8Fvr53OAStHnuFp">靈盾防窺屏，獨立雙像素設計實現硬件級防窺</td></tr>
+        <tr data-page-node-id="ObD8vAGDN0D1go5YIcKA6x"><td data-page-node-id="IPsFWv8JkbIdCT2P5sKxP8">售價</td><td class="dim" data-page-node-id="ZflGirTNjdTbxzQtS0dWIa">16GB+256GB <strong data-page-node-id="BOj18dK0FQ0W0cZdfD9QFu">19,999 元起</strong>；16GB+1TB 約 23,999 元；防窺屏版本價格更高</td></tr>
+        <tr data-page-node-id="YiGMqJvrTawkqiqADvZ1IM"><td data-page-node-id="CVmTt8Z7F3XpYhLJhmDuCl">開售</td><td class="dim" data-page-node-id="zdKSSqFql98iyv9rGvL5AP">2026 年 9 月 12 日</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="dim" style="font-size:13.5px" data-page-node-id="DXLeWE1jommLC62787YZS8">註：同期華為還計劃於 9 月下旬發布 <strong data-page-node-id="i38mHEOIWZKdFp7HpMjdhD">Mate 90 系列</strong>，同樣搭載麒麟 9050 Pro。</p>
+</section>
+
+<!-- ============ 三、實測對照 ============ -->
+<section id="benchmark" data-page-node-id="bAMtSNAGkvnTbx4xPrzEAr">
+  <h2 data-page-node-id="Qahf4bUuJCK2essEqlFZ3l"><span class="num" data-page-node-id="4qrDEFx7K5riGLtYFnlmC7">參</span>實測對照：官方數字 vs 獨立數據</h2>
+
+  <p data-page-node-id="swAiOc74rBlZOchHb9dp3q">這是整份報告最需要小心的一節，因為<strong data-page-node-id="f9tVvFNTuQ4CcAyuIRPsKZ">官方口徑與獨立實測，講的是兩個不同的故事</strong>。</p>
+
+  <div class="box warn" data-page-node-id="I8BHjLsuBH7GOcPdqMosaY">
+    <div class="bt" data-page-node-id="ShGAe8CFiVyotJfZFHQwvO">⚠ 三個必讀前提</div>
+    <ol data-page-node-id="CRKho4ILK4jpf8ssPPw7A4">
+      <li data-page-node-id="ccnEYDpJcWV0LCcaMVfcnW">官方「+24%／+52%／+42%」的基線是<strong data-page-node-id="CzhQGfotBgfs5AZwt3RHcO">麒麟 9020 / 9030 Pro（自家上一代）</strong>，屬於華為對華為的縱向比較，<strong data-page-node-id="SpyALVEH18m2TbVZCLNROk">不構成與高通、蘋果的橫向競爭力證明</strong>。</li>
+      <li data-page-node-id="LW91K7cb3tqDElCluUIpRG">洩露的 Geekbench 6 分數來自<strong data-page-node-id="r384I0JkY9JhGBBYPuwAgD">工程機</strong>，且晶片歸屬為推測，未經華為確認。</li>
+      <li data-page-node-id="Ue3ATKcvrwacyRfjjmD6Av">HarmonyOS 跑 Geekbench 6 需經<strong data-page-node-id="ze3GpEQGxaX8bgaAFwt1bj">轉譯路徑</strong>，存在性能損耗，麒麟真實水平可能被低估；同時它裝在 3.5mm 的三折疊機身裡，散熱餘量遠不及直板旗艦。</li>
+    </ol>
+  </div>
+
+  <h3 data-page-node-id="TPlhjaR5G8wsUH80YZG45e">3.1 Geekbench 6 橫向對照</h3>
+  <div class="tw" data-page-node-id="Wj80c0LjrDvbdvWNu9EZoK">
+    <table data-page-node-id="WYqFSzlKsRHeoQhTH8ekgU">
+      <thead data-page-node-id="DMtI8mMHDY1IEPmU5uw6jg"><tr data-page-node-id="aCRgTTm6c8galyAxiH9qND"><th data-page-node-id="do195aJrjWsoCE23NV5lle">芯片</th><th data-page-node-id="Ljw18Cpp97d8PNWNTd8dVA">單核</th><th data-page-node-id="AEUxlIXrn2OLhWbSHeam9T">多核</th><th data-page-node-id="qw6K7531zcVuOnmeXph6Nc">備註</th></tr></thead>
+      <tbody data-page-node-id="sTqkBbaGNlfp26PJhsdqSS">
+        <tr data-page-node-id="X91kTasYXmCifyJVZ7eyqf"><td data-page-node-id="8iMtHFV39tfstJRxPU7Npg"><strong data-page-node-id="Nbg0DBprhygWLlwCSNpNx5">麒麟 9050 Pro</strong></td><td class="up" data-page-node-id="WYmC8M8TGKPq8YhoOBCgc5">約 2,084</td><td class="dim" data-page-node-id="Xz9UvF7ll2sRLj4VzfzYzp">約 10,400（超執行緒全開）</td><td data-page-node-id="Q8PcGDY6qTXA2u9HJT5Do9"><span class="tag t-un" data-page-node-id="CuT9OSTZDXgyXuKWFPErcd">工程機洩露</span></td></tr>
+        <tr data-page-node-id="9v5CiFHIUs1nfFehKuk1iX"><td data-page-node-id="Ks1OezkWqcrY2fAYPzzqE5">驍龍 8 至尊版</td><td class="dim" data-page-node-id="Fa1mzQlGRvZMATsLLSjy4g">2,845 – 3,231</td><td class="dim" data-page-node-id="bugEDkFOJ5CBffjjKHAnoV">9,216 – 10,628</td><td data-page-node-id="S1KqLKrpfgwxwUBp0CWBlQ"><span class="tag t-un" data-page-node-id="xIQ7eyENYIozfc2G6oDyby">第三方彙整</span></td></tr>
+        <tr data-page-node-id="oiRGrCFX9X7A1ODHCt7aFo"><td data-page-node-id="ZWhf2CLRyILvCo7qfWIO1C">蘋果 A18 Pro</td><td class="dim" data-page-node-id="BLihCDwmalD0SsrQ4QgaWV">約 3,582</td><td class="dim" data-page-node-id="duYUcCGlCWprHdeS1TEOMV">—</td><td data-page-node-id="C7EIRvRmBR3Fndw3DB1c4z"><span class="tag t-un" data-page-node-id="AOhJzu3fX5jSXnG3d0oVbz">第三方彙整</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p data-page-node-id="ZCRXQeLTAfm8NERXWGGqtV"><strong data-page-node-id="gHfFP35xWJmOnG1c11FhWY">怎麼讀這張表：</strong></p>
+  <ul data-page-node-id="LYTtrIHHeAkcBxobifEFy5">
+    <li data-page-node-id="W1HP8j1xCjvUQQ2HhZNawR"><strong data-page-node-id="L8dUijC6iZIaSi2Dld1t4u">單核是明顯短板</strong>：落後驍龍 8 至尊版約 27%–35%，大致落在驍龍 8 Gen 2 – Gen 3 區間。原因很直白——驍龍有兩顆 4.32GHz 的超大核，麒麟最大核只有 3.1GHz。</li>
+    <li data-page-node-id="vknzNWRqLSEMbTFUcDA0g4"><strong data-page-node-id="ozqc5KzW9qCK3GjNe25nHB">多核持平甚至小贏</strong>：靠 9 核 + 超執行緒「堆數量」追上。</li>
+    <li data-page-node-id="7HRJbgJTIOhkEPxScAdvSF"><strong data-page-node-id="SY4Pap5hnNOtMaGG4mARsg">GPU 同一水平線</strong>：渲染性能大致為驍龍 8 Gen 3 上游，峰值略低於至尊版，但功耗控制更強、長時間遊戲不易過熱降頻。</li>
+    <li data-page-node-id="E35qWaEvzncRVIc3gDUA3k"><strong data-page-node-id="Q51pFmNFrWuG9Z4RhBIByQ">跑分幾乎全靠超頻而來</strong>：華為論文自己承認，這一代 Geekbench 6 上<strong data-page-node-id="jbGSEl9j6scAPkCAhL9qf8">沒有 IPC 提升</strong>——主頻從 2.75GHz 拉到 3.1GHz（+12.7%），性能漲 12.4%，幾乎完全靠拉頻率。</li>
+  </ul>
+
+  <div class="box cyan" data-page-node-id="QeAGFQsmhDQV8lSWNRnbz7">
+    <div class="bt" data-page-node-id="5pGBH5k4gFjXndmohyCpaR">◇ 所以「追平驍龍」成不成立？</div>
+    <p data-page-node-id="u2mYQGRnwIvgfGZmqqNTHh"><strong data-page-node-id="X5AdNCPU9NmEIBCA1yRWTu">成立，但只在兩個維度：多核與 GPU。</strong>單核差一整代，不應硬拗。這也解釋了華為的產品策略——<em data-page-node-id="dEUtwcNgteRTxA7n8MIhS4">主動放棄跑分峰值，把所有籌碼押在能效上。</em></p>
+    <p data-page-node-id="qRPZDQ8E3qOaGBbTaoco1z">官方稱日常中低負載場景整機功耗可降 <strong data-page-node-id="gRdhZXhPJnyzIjFRm8lAfz">30%–40%</strong>；代價是極限高負載時能效反而略有退步。</p>
+  </div>
+
+  <h3 data-page-node-id="F7zVGDMMONWQJQEWdnbfEn">3.2 官方 vs 獨立的落差清單</h3>
+  <div class="tw" data-page-node-id="Fc0E9MAL1Tq9caHLhEZPFk">
+    <table data-page-node-id="AwZNiAYGPj2Trh4Ov1w2LK">
+      <thead data-page-node-id="OdO1QRlHJv2a4CwEGGoOcS"><tr data-page-node-id="vHCY1faOz9vreUDrGCxghX"><th data-page-node-id="DSNFTwCd9kjA6qdCVrypGo">指標</th><th data-page-node-id="DI1H40Hv5Ap4ZIUilN6cbz">官方口徑</th><th data-page-node-id="L9OKuGVZtvgMSOJ6aNZpcj">獨立 / 現實檢驗</th></tr></thead>
+      <tbody data-page-node-id="HXzowXpPNpX91N8Pu8SdXz">
+        <tr data-page-node-id="p1eWIYekZfYzWwpG9XSzxA"><td data-page-node-id="AlpAm2l0DTtKiF7x6FyiwF">整機性能</td><td class="dim" data-page-node-id="fFNS2f6Ju5PIz8VAx4fBNE">+42%</td><td data-page-node-id="VTZk7YnXYmDpZ1rZzpZH6W">基線為自家上代，非跨品牌可比</td></tr>
+        <tr data-page-node-id="Uoc7urvcsAfm5vgxsadJZ5"><td data-page-node-id="GlswkOXaVsmp8DaxpcTVwg">晶體管密度</td><td class="dim" data-page-node-id="X9EOOOHpADWf3Ll31LAiKt">+55%（2.38 億/mm²，逼近初代台積電 3nm 密度）</td><td data-page-node-id="wj5p6wcjvki9rWmr8pKfNf"><span class="tag t-un" data-page-node-id="DoUKunIkJmdZs28ml1ex4Z">未經獨立驗證</span></td></tr>
+        <tr data-page-node-id="oHxcr6OUcw4KGxEOo5zIAr"><td data-page-node-id="4cD1lb6u8GaiIfkXGz6tzv">NPU／GPU／CPU 功耗</td><td class="dim" data-page-node-id="okZGfbosqGNMfPbbOpOc6z">−66% / −58% / −41%</td><td data-page-node-id="rSdMnu8ZWDbGFmkHnK4AlM"><span class="tag t-un" data-page-node-id="z7nHDSFhqaepMZ7aIsCJP9">待真機拆解與第三方實測復現</span></td></tr>
+        <tr data-page-node-id="AO4lOZiB0gy66EJvYyJFg5"><td data-page-node-id="EgvXCqXv5XuBsm9Ltl307v">單核峰值</td><td class="dim" data-page-node-id="JqOuE4Sj0FgfrE6e6Nt83T">+24%</td><td data-page-node-id="3op2Xrec6L7ViGL2uU3qKP">仍落後驍龍 8 至尊版約 27%–35%</td></tr>
+        <tr data-page-node-id="nuEtCRhmqDvJ6teMT7bJOB"><td data-page-node-id="WUD7JTzFxMpJGON3osjQGn">良率與成本</td><td class="dim" data-page-node-id="D3h2ZzBNHNTA87Bx4cIpri">未披露</td><td class="up" data-page-node-id="51igFiq5zkekZqhv16Wocu">空白</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 四、爭議 ============ -->
+<section id="debate" data-page-node-id="qjtYEzpHFfsoDfcTWWFbYf">
+  <h2 data-page-node-id="ztu71tpAzzmb7YhGBE8Vmk"><span class="num" data-page-node-id="hG2jedigNHT2PIMDerSCJc">肆</span>爭議全景：從「算不算定律」到「能不能複製」</h2>
+
+  <p data-page-node-id="n0tBzrSBGE4tSUXW7YD4CA">圍繞韜定律的爭論從 5 月延續至今，焦點一直在移動。大致可分三個階段：</p>
+
+  <div class="tl" data-page-node-id="ZbzlO10GJoA0rcFmGZCKQ7">
+    <div class="ev" data-page-node-id="YqdV5PCfzWOu91ilYgV7r8">
+      <div class="d" data-page-node-id="Bdy0Bz0y0hXONCDlkgW5uu">第一階段 · 5–6 月</div>
+      <div class="t" data-page-node-id="YG2bkHCX81UtKEdCAy5xKz">爭「是不是新定律」</div>
+      <div class="x" data-page-node-id="hUDZeVOCS5o4q1FNyo7bOT">質疑者認為 3D 堆疊、統一總線是全球半導體共性路線，以「定律」相稱有概念專屬化之嫌；「2031 年等效 1.4nm」被批為跨口徑對比。</div>
+    </div>
+    <div class="ev" data-page-node-id="ulZTE1JSNIaVV8UyOuA3gL">
+      <div class="d" data-page-node-id="iVrt7wQ1NqruG1jhNF8KY4">第二階段 · 7 月 V2 之後</div>
+      <div class="t" data-page-node-id="gAvGGAyd9szrn6PsEdIokc">爭「外部怎麼看」</div>
+      <div class="x" data-page-node-id="KIeTlq0xLDeajtFaJVzR1l">黃仁勳公開評價：這是重大技術突破，但對台積電「不構成威脅」，因為台積電在相關領域已布局近十年。國內亦有「真問題、真工程，但還不是新定律」的評價。</div>
+    </div>
+    <div class="ev" data-page-node-id="Szz8ZNKd8I4IYbpUcqn3SH">
+      <div class="d" data-page-node-id="lrRrQBfLBGNbli1K0zxGON">第三階段 · 9 月 V3 之後</div>
+      <div class="t" data-page-node-id="Y8amGWe3zvTvo9m0Q4cQ7m">焦點轉向工程驗證</div>
+      <div class="x" data-page-node-id="Q2aveBjMBy0gFPex9CHQmQ">散熱質疑被實測數據正面回應後，真正的分歧落在<strong data-page-node-id="37E6uAgwr8g1sGBsCOBxsM">良率、成本、EDA 工具鏈</strong>，以及「能否像摩爾定律一樣代代複製」——而這些恰恰決定產業鏈訂單的成色。</div>
+    </div>
+  </div>
+
+  <h3 data-page-node-id="KLZOwPRNi3R0nRBDL6I6q1">4.1 支持者與質疑者，各自看到了什麼</h3>
+  <div class="cols" data-page-node-id="B7iLHp9y6dN8lyUjD4EA6W">
+    <div class="col pro" data-page-node-id="mXFDsgLeUQGpewdBqPf6OP">
+      <h4 data-page-node-id="RGUJy520XGdQvGchg3pguM">支持者：被卡脖子下的工程突圍</h4>
+      <ul data-page-node-id="K1GlHJWEtIlqMrItYGKWFz">
+        <li data-page-node-id="zdhw1lj84xAoyK0B9Pahas">何庭波：「沒有退路，反而讓華為提前撞上所有玩家最終都要面對的問題。」</li>
+        <li data-page-node-id="Q994r9ED0lef2AKG5ZSkl4">南加大教授 SungKyu Lim：邏輯堆疊像折紙。</li>
+        <li data-page-node-id="wEejh6FX2orHEiWJFsu4gI">新思前工程師張海軍：華為不是把兩個完整模組疊起來，而是把邏輯、存儲、模擬電路<strong data-page-node-id="U5XNvhDHkJ1Ot7z8SSMidd">打散後跨層聯合優化——以前沒人這麼幹過</strong>。</li>
+        <li data-page-node-id="Drt1vHRYFeSvdtDMf3xqdG">浙江大學方興東：若未被斷供，中國科技產業或許還在美國生態裡扎根。</li>
+        <li data-page-node-id="DjrQr7410gjqqVmCsP0fqh">中信證券徐濤：根本目標是縮短系統時間，背後是一套思維範式的轉換。</li>
+      </ul>
+    </div>
+    <div class="col con" data-page-node-id="Dt4S6jiCosWzajA57RC3GT">
+      <h4 data-page-node-id="2YZOz0FfYeS28usyDXdUO0">質疑者：系統工程敘事的營銷放大</h4>
+      <ul data-page-node-id="WDxNAwdTSAYh85Zeu5ZFoB">
+        <li data-page-node-id="LyITzW7Cdd5TqsRh4dQGQz">華為前資深科學家楊學志（4G SFR 發明人）：韜定律「既無嚴謹數理推導，也無獨創理論體系，更無普適全行業的客觀規律」，屬「借科學外衣包裝商業成果」。</li>
+        <li data-page-node-id="oPkMGIk0uhlwGCx2HQpd4m">黃仁勳：好技術，但台積電已有十年。</li>
+        <li data-page-node-id="3dbj3A5s18h2N48R9FZQYV">學者王小東：反對「定律」之名，不否定技術方向。</li>
+        <li data-page-node-id="HWrKoxKbddDkH8YdFb2ljL">TechInsights：散熱是「熱力學級別的硬限制」，材料或散熱若無顛覆性突破，高頻運行將大幅降頻。</li>
+        <li data-page-node-id="bRrt95s1OjCRysTwXR9YKu">SemiAnalysis（Dylan Patel）：強在系統架構與互連，是工程架構創新，不是新物理定律。</li>
+        <li data-page-node-id="mlak4pMiULrsyA0tVcoihl">通用質疑：數據未公開基線、未經同行評議、未在期刊正式發表。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box gold" data-page-node-id="5vvvApx5CDMxLffBAi7ZXj">
+    <div class="bt" data-page-node-id="6qbhPP30YyYTidqTRhkG3J">◆ 任正非的定調：不辯護，只闡述</div>
+    <blockquote style="margin-top:4px" data-page-node-id="1zOgp5YaklQN0WoqfsLpux">
+      道可，道非，常道。τ 定律是華為可以選擇的唯一一條突圍道路。
+      <span class="who" data-page-node-id="j2GXUaEealEdW50FcevokE"><b data-page-node-id="KL3HP2ao7ZH9VkjdooR2nm">任正非</b>　《道可，道非，常道》代序（2026 年 7 月）</span>
+    </blockquote>
+    <p data-page-node-id="WXD2wzEruOkGrCpm3znM8u">任正非表示：其他廠商有多條路可選，華為為了「逃生、活著、活下去、活得好」，數萬名員工 6 年來不斷迭代，走出了一條已經成熟的道路。<strong data-page-node-id="ZuDR91qGgh1v4LJgquzuIA">「不是為了去顛覆什麼、取代什麼，而是找到了可以選的一條路。」</strong>華為與外界交流時選擇「只闡述，不激辯」。</p>
+    <p data-page-node-id="vgeD8qU0SdfmUKj9dkOJP4">值得注意的是，何庭波本人在論文中留了一句耐人尋味的話：<em data-page-node-id="G7pDAfNTAGiBiVvaRLQBzK">「如果今天依然能獲得最先進的 EUV 光刻機，我們是否還會走這條路？答案是不一定。」</em></p>
+  </div>
+
+  <h3 data-page-node-id="2KDPNIs5RQW9KAW8GLKdeo">4.2 對「定律」二字的核心叩問</h3>
+  <p data-page-node-id="m0tTEsJZadJvxdtX6603Mj">質疑者最有力的一擊並非針對技術，而是針對命名：<strong data-page-node-id="m1POvleJ3xGsq3vu0u4Cca">摩爾定律本質上也只是產業經驗規律，並非基礎科學定律</strong>，但它依託數十年全行業可驗證、可複用、可預判的海量數據，才成為公認準則。而韜定律目前只有<strong data-page-node-id="RlI4GXrLyCUtfNtX1DuBiD">一家企業、六年、三期論文</strong>的證據基礎。楊學志的追問很直接：即便這是絕境求生的突圍方案，是否<em data-page-node-id="NMzHRqxEQXYD701VOEKyFU">一定要冠以「定律」之名</em>，逾越科學邊界？</p>
+</section>
+
+<!-- ============ 五、風險 ============ -->
+<section id="risk" data-page-node-id="QYQTHjuKqGw2IceXuZjQ7T">
+  <h2 data-page-node-id="zHRik399VljQX521pxIOGG"><span class="num" data-page-node-id="A3SSwsuBodtmjhYmLn2yn6">伍</span>未解難題與風險清單</h2>
+
+  <p data-page-node-id="VzAU9JTy2zFHYzKb63JC0u">熱鬧之外，這幾個風險點必須盯住。</p>
+
+  <div class="risk" data-page-node-id="F5enkzX5hvVgsmGmFOWkjP"><div class="n" data-page-node-id="ufVoHSyh6cE0uGyCSrJMkU">1</div><div class="b" data-page-node-id="6ioJ6ZHSUKUQPrrr3Wto11"><b data-page-node-id="D5cQghIxLRkoIOIWeRxHx8">良率與成本仍是黑箱</b><span data-page-node-id="0oE7enzFzyvanF0coUPH3D">V3 論文只公開性能與功耗數據，良率、成本隻字未提。兩片晶圓堆疊，良率是相乘關係，量產成本壓力不小。良率不及預期，產業鏈訂單邏輯便無從談起。</span></div></div>
+  <div class="risk" data-page-node-id="TBKEGGhQqR35Tij6qXEHLi"><div class="n" data-page-node-id="Zod9hL1fiMB0TYS0gC1H1C">2</div><div class="b" data-page-node-id="teB59I4k0ppXjbRUaOMzfM"><b data-page-node-id="zJCIKY8tNOAuDjpgyOS8M7">「低溫」是有條件的</b><span data-page-node-id="b8E8iegscknRok5GujrpTd">τ 定律是時間縮放而非能量縮放。滿載跑滿算力時功耗密度依舊抬升，下層熱量傳導問題並未消失。散熱質疑只是被暫時壓住，沒有消失。</span></div></div>
+  <div class="risk" data-page-node-id="WYpIotP3TsH4aN3VRHlG9O"><div class="n" data-page-node-id="pNbWADifNqrymHDBi7s6WE">3</div><div class="b" data-page-node-id="Hfb9MM1NH3Ui5CMm14Es8T"><b data-page-node-id="yO4GGMJjPMCrdGU46sn2gs">EDA 與 CPU 是明顯短板</b><span data-page-node-id="mgeQtN4IlhviiAdPxTNcFI">邏輯折疊需要「熱仿真 + 電壓仿真 + 版圖布局」的多物理場協同工具，國內外目前都沒有成熟量產方案。CPU 因串行負載特徵，等效性能下只降了 9% 主頻，收益遠小於 NPU / GPU，論文坦言還需三到五年探索。</span></div></div>
+  <div class="risk" data-page-node-id="sxF8jlZUyD7yVjDCjlNBpM"><div class="n" data-page-node-id="97p1ziSCHTmrLxBHoEuzRS">4</div><div class="b" data-page-node-id="hxSp8lpvqK8dKt4F23J8N0"><b data-page-node-id="ZzLI3GbGsD4RBJ7LUPkQnb">「等效」話術的預期透支</b><span data-page-node-id="Zo2KT35UDCoxr5VmdeR0KO">若「等效 3nm」「2031 年等效 1.4nm」等口徑長期無法被第三方驗證，技術敘事一旦被證偽，前期的題材資金會加速撤離。</span></div></div>
+  <div class="risk" data-page-node-id="mCdvFSuYaXFvgFQInqdVqA"><div class="n" data-page-node-id="VTpmy1CgXZ1l9OSdBrfidL">5</div><div class="b" data-page-node-id="3aiWogjX7UFvz94EbgeSuX"><b data-page-node-id="QzyZRR2FIFrN4kSLqf5T4M">技術紅利存在結構性分化</b><span data-page-node-id="I1ODzUqTWNRv4lztlQtVkY">並行度越高、數據交互越頻繁的模組，折疊收益越高；串行邏輯 CPU 收益相對有限。並非所有芯片都適合無腦套用邏輯折疊。</span></div></div>
+  <div class="risk" data-page-node-id="XgwfcQD8IYIzCyKAZHlAeM"><div class="n" data-page-node-id="ecuf14YUOewk9Kepw4XNdY">6</div><div class="b" data-page-node-id="HziOt9QnqCAxj6RWACYsWF"><b data-page-node-id="zuUjEy47SnLONOPJWHrxQt">架構創新不能替代製程工藝</b><span data-page-node-id="BgsrrnvKvoTdtaoNBw4h7o">它是在成熟節點上挖掘性能潛力，屬於「繞開」而非「超越」。國產芯片發展仍需多路徑協同推進。</span></div></div>
+  <div class="risk" data-page-node-id="tdkQjNiQY4bJqPsGiNSQpi"><div class="n" data-page-node-id="NioLFep65RbiWkLgCa9JhY">7</div><div class="b" data-page-node-id="AWZ3nVU6HvTWsQMMWTLm7V"><b data-page-node-id="pFirzpENdC3b1HfkPw3xlv">外部競爭同步加劇</b><span data-page-node-id="IQlcwAawjo6x14maUj5pX4">Counterpoint 預測 2026 年全球折疊屏份額：三星 32%、蘋果 25%、華為 24%。蘋果首款折疊 iPhone 即將發布，終端銷量競爭直接影響產業鏈訂單彈性。</span></div></div>
+</section>
+
+<!-- ============ 六、戰略延伸 ============ -->
+<section id="extend" data-page-node-id="a1ljyFW62CRk52EoBmosjJ">
+  <h2 data-page-node-id="CHrQs0u2EV4Z0IJiD5WHN1"><span class="num" data-page-node-id="G5rJvro3tIt2LpbRD2TXhj">陸</span>戰略延伸：從手機芯片到 AI 算力底座</h2>
+
+  <p data-page-node-id="33lQrmFIrwTCvR03JbjTi6">韜定律的野心不止於手機。系統層的「靈衢總線」正是它在 AI 算力側的落點——這是一個比手機芯片大得多的敘事。</p>
+
+  <h3 data-page-node-id="zQPwmLCaHLJJvFuSgDs4Gg">6.1 昇騰 950 與超節點</h3>
+  <ul data-page-node-id="HiZBXL2DXn7a7awQg7kDtQ">
+    <li data-page-node-id="EgYRiuvTCl11BFdseao6js"><strong data-page-node-id="Yg9NwTIGDu8mMiJJZyQjCR">昇騰 950DT</strong>：新一代達芬奇架構，自研 HBM 容量 144GB、訪存帶寬 4TB/s，芯片間互聯帶寬 2TB/s（約為 910C 的 2.5 倍），FP8 算力約 1 PFLOPS。</li>
+    <li data-page-node-id="CunzSMaMWZS8qBIguwMFAf"><strong data-page-node-id="N9ySrgpl3ROA2wPtbySo8i">Atlas 950 超節點</strong>：一個計算櫃 64 張卡，16 櫃 / 1,024 卡組成一個超節點，FP8 算力 1 EFLOPS、256TB 全局統一內存、節點內時延約 3 微秒；滿配上限可擴至 <strong data-page-node-id="9u3uv56v0gBOTFbwRte0wP">8,192 卡</strong>。計劃 2026 年 Q4 推出。</li>
+    <li data-page-node-id="PMeHu7z3HKHap7p0x3Cu9l"><strong data-page-node-id="Lo1m4DPrPuIC3f0w4SUVLD">落地進度</strong>：昇騰 384 超節點已部署超過 750 套；CANN 累計開源代碼超 1,244 萬行。</li>
+    <li data-page-node-id="4pNfkYSbEC9kLvU7RE4w8C"><strong data-page-node-id="Zh9zfidMb2D8CQrkDOEcLa">生態信號</strong>：據彭博社報導，DeepSeek 計劃在內蒙古烏蘭察布吉瓦級數據中心部署至少 <strong data-page-node-id="gPhdsnqFGOvfeS14bpRn5t">16 萬顆昇騰 950DT</strong>（用於推理，訓練仍走英偉達），訂單價值約 25.6 億美元。<span class="tag t-un" data-page-node-id="FNkDP0304UYeWToV9sSJIh">雙方均未官宣</span></li>
+  </ul>
+
+  <h3 data-page-node-id="pNCV0wbFsxx3uZ0vD7ebOU">6.2 為什麼「能否代代複製」才是終極考題</h3>
+  <p data-page-node-id="ZYJzXdoR4ZYI0UEPnX7H0h">韜定律要配得上「定律」之名，必須通過三關：<strong data-page-node-id="zJF25vdawF2H1d3XZ7yDyk">良率能否爬坡、EDA 工具鏈能否補齊、能否像摩爾定律那樣每一代都可預期地複製</strong>。目前它走完了「論文 → 實證 → 產品」的全流程（內部研發早於 5 月，但完整對外鏈路尚未經第三方獨立驗證），真正的分水嶺在麒麟 2027（鍵合間距 1μm）能否如期落地。</p>
+
+  <h3 data-page-node-id="Tl7O4JGq0miGdDzMpuI95N">6.3 產業價值池的位移</h3>
+  <p data-page-node-id="kcQrtwG60IGu8yW54EMsRz">如果這條路跑通，改變的不只是一顆芯片，而是國產半導體的資本開支方向——從「製程競賽」流向「封裝與互連競賽」。被券商反覆引用的一個量化判斷是：<strong data-page-node-id="fY7Ui8zpC1P8zRbD4Kf9DB">封裝價值量佔芯片成本的比例，將從傳統的 10%–15% 提升至 30%–50%</strong>。混合鍵合設備、精密對準、高純度鍵合材料、先進封測、後道測試設備等環節，將獲得與光刻機進度部分脫鉤的需求曲線。</p>
+  <div class="box warn" data-page-node-id="JCefBOhZOYcMF6wwL9YfFs">
+    <div class="bt" data-page-node-id="EnMKUNoS1G6ONLnnz0DHtN">⚠ 一句必要的冷水</div>
+    <p data-page-node-id="vdEi0sGQK7rejHh5F3XRGV">以上均為研報觀點的事實梳理，<strong data-page-node-id="A8P4ddSU1wT9s2EU9M6VFm">不構成任何投資建議</strong>。概念股的漲停可以靠情緒，設備的訂單與封測的產能利用率，只能靠良率。且相關標的在 5 月、7 月兩輪行情中已大漲過，當前股價已包含不少預期。</p>
+  </div>
+</section>
+
+<!-- ============ 七、時間線 ============ -->
+<section id="timeline" data-page-node-id="XuhYqeOvCbFzDrfdLqU940">
+  <h2 data-page-node-id="GXdG44xl6C8qwv216w761w"><span class="num" data-page-node-id="HDVY1amQN4moBIo7BxFHDd">柒</span>關鍵時間線</h2>
+  <div class="tl" data-page-node-id="oewCdTHTFkLQRU0BKFSicD">
+    <div class="ev" data-page-node-id="yMJXD2n7LGbwykFbuQo9wI"><div class="d" data-page-node-id="NeHN8iuwF9E3OyY5V0gDB6">2020 · Mate 40</div><div class="t" data-page-node-id="JXPIfjWTvpYamy1EUHPpFW">華為最後一次在旗艦發布會詳解麒麟芯片</div><div class="x" data-page-node-id="2ZouleuRh2mPJCBjfH5hEv">此後受制裁，與台積電合作中斷，進入六年「系統重構」期。</div></div>
+    <div class="ev" data-page-node-id="IrxtmArS7Tt72SDWHAMa5t"><div class="d" data-page-node-id="jifa190u15YXezNbROWlop">2026-05-25</div><div class="t" data-page-node-id="eAyzNBxZh0dQQnrBfbY5bY">韜(τ)定律 V1 在 ISCAS 2026 首發</div><div class="x" data-page-node-id="Z3yUNWR1KgUrpGEu9NjX3U">上海，IEEE 主辦。何庭波發表《半導體新路徑探索與實踐》主旨演講，同步在 ChinaXiv 上線署名論文。</div></div>
+    <div class="ev minor" data-page-node-id="MBkFwKNgX9qDZqSnQiEzVm"><div class="d" data-page-node-id="GgNZ10fBqXR2jPT04p5Tbw">2026-05-28</div><div class="t" data-page-node-id="ogoLRdLc1xqao7khK6Vm6M">楊學志公開質疑，爭議爆發</div><div class="x" data-page-node-id="XrCKfx4sr3H6QX6JMqZkob">定性為「學術造假」與「過度包裝」，引發科技圈廣泛討論。</div></div>
+    <div class="ev" data-page-node-id="wbGgXCoR3sO32h55A6PpPZ"><div class="d" data-page-node-id="8C8GgWka1ASpuCgnucogAq">2026-07-04</div><div class="t" data-page-node-id="Cdz1O83lfLaygMWxOtdc7N">V2 論文上線</div><div class="x" data-page-node-id="ErTyhqzXsp7KWMIxSVWA1P">擴充為八章，首次公開同製程節點下麒麟 2026 與麒麟 9030 Pro 的對標實測數據，首提「齒比」與四代路線圖。</div></div>
+    <div class="ev minor" data-page-node-id="ZS91nWnlNjYRCUK3r9EGGh"><div class="d" data-page-node-id="ZxdZpXO7ZUUmIgSloURVgX">2026-07-22/23</div><div class="t" data-page-node-id="iTGcEkIXhESnugwXFQFyNm">任正非作代序《道可，道非，常道》定調</div><div class="x" data-page-node-id="aNxjaZPb8ox8qYVfceFmIQ">「τ 定律是華為可以選擇的唯一一條突圍道路」，確立「只闡述，不激辯」的姿態。</div></div>
+    <div class="ev" data-page-node-id="Cq9kBOi5uhjMwPn2oImBwK"><div class="d" data-page-node-id="AeEWfR8gMMkYQnaJD9nUZZ">2026-09-04</div><div class="t" data-page-node-id="Sab12jLETHKrPG8crovzuE">V3 論文《華為的韜芯片本應熔化嗎？》</div><div class="x" data-page-node-id="CBq2JQmZ64YsZzEn0IzNdi">正面回應 3D 堆疊散熱質疑，公開鍵合間距路線圖（1.5μm → 1μm → 720nm → 480nm）。</div></div>
+    <div class="ev" data-page-node-id="MobrRyMCX46Yv40EMTTfoz"><div class="d" data-page-node-id="drh9V7P1aQGOGxoqQatfPM">2026-09-07</div><div class="t" data-page-node-id="05jvbRyOlSnQrAm24h6HyY">麒麟 9050 Pro 正式發布</div><div class="x" data-page-node-id="Rk13mn4BgC01ui7iwzXQDi">隨 Mate XT 2 三折疊亮相，首款完整落地邏輯折疊的商用芯片；時隔六年重回旗艦發布會。</div></div>
+    <div class="ev minor" data-page-node-id="hyncdnsU4uB50x1ueAYLFa"><div class="d" data-page-node-id="viVYAPiQ1zgw2xGXYGQoPU">2026-09-12</div><div class="t" data-page-node-id="ajBZhancAHBb3EzVYScOCr">Mate XT 2 首銷</div><div class="x" data-page-node-id="AP139DF1ffTi95MnKgRXAn">供貨是否充足，將是良率爬坡最直觀的信號。</div></div>
+    <div class="ev" data-page-node-id="ijzmPbbAVE76wuQtFxWW2u"><div class="d" data-page-node-id="hgMcDEqG1QIpNgr17eFtdR">2026-09-17 → 19</div><div class="t" data-page-node-id="N8V5NFp65IhqsPm5DoWxBu">華為全聯接大會 2026（上海）</div><div class="x" data-page-node-id="Y3PkqyDDvYuPOGAVBZ9vYo">預計系統闡述如何在 AI 算力系統中實現「韜縮放」，昇騰 950 超節點商用細節與實測數據有望揭曉。</div></div>
+    <div class="ev minor" data-page-node-id="0dJLmuSqtUFZOnfCEz31TH"><div class="d" data-page-node-id="zpmtDNkFhYPl2lyHoGnOAU">2026-09 下旬</div><div class="t" data-page-node-id="64iuKWp9W9Idk2l3oay8M9">Mate 90 系列發布</div><div class="x" data-page-node-id="fDDWmgDfxGkA7AqGL4A1QX">同芯片首發，數字旗艦線。</div></div>
+    <div class="ev minor" data-page-node-id="V1UB1DBRtJffTYaRG2BhHP"><div class="d" data-page-node-id="kbtS4wuzSh6xw30ETr2c7O">2027 → 2031</div><div class="t" data-page-node-id="sDDMcn42N3okvWBdBjG7QH">路線圖驗證期</div><div class="x" data-page-node-id="fWcxrAtoC9fO0mZSZdxqqR">麒麟 2027（1μm 鍵合間距）能否如期落地；2031 年「等效 1.4nm」是否兌現。</div></div>
+  </div>
+</section>
+
+<!-- ============ 八、觀察指標 ============ -->
+<section id="watch" data-page-node-id="ONelLfOEiGQGMX0Ot05tFj">
+  <h2 data-page-node-id="xIhNHw1VmOfHf6mmxu17Ec"><span class="num" data-page-node-id="IDsh8nfWEzxZazJ3G3WQMn">捌</span>三個可驗證的觀察指標</h2>
+  <p data-page-node-id="mKxcsr8p91ZRzgaYZ9rbFC">不空談「值不值」，給三個能拿去核對的觀察點。</p>
+
+  <div class="tw" data-page-node-id="KmwUkFgz3EUIxfr4h5B53P">
+    <table data-page-node-id="ykKiF8f2ZwJDZIPCjgeFly">
+      <thead data-page-node-id="oYRLX5H9CuJPEBcZU6Dat3"><tr data-page-node-id="2jm2FJ0ymV1ZmRoCIOiZbz"><th data-page-node-id="oEXlI9673jFqmMHklfE1mD">時距</th><th data-page-node-id="GhvX0fNUzRkngr14jCt7LT">看什麼</th><th data-page-node-id="l8dWJH28FOVKeJGepFPiHT">驗證什麼</th></tr></thead>
+      <tbody data-page-node-id="9eO1IyWmx7hzZnESIONqmZ">
+        <tr data-page-node-id="EXJAcpHAX5oHnrGpuWTAzO">
+          <td data-page-node-id="ufscbqetTZ9LRtHPEELQRi"><strong data-page-node-id="b9Tlq0J6NviunyGsIa5w2i">短期</strong><br data-page-node-id="zOuy0MiJ5coJvT7sffn8lR"><span class="dim" data-page-node-id="pWGCMNg0ATWZUUtKeYh6mR">發布後一週內</span></td>
+          <td class="dim" data-page-node-id="9P3Oy2yJtcRLv7uN8vwKPM">真機拆解與第三方實測（Geekbench 6、重載遊戲幀率與溫控）</td>
+          <td data-page-node-id="HVU9aExiNmj4yYSEEVDTM6">能否復現論文裡的 66% / 58% / 41% 功耗降幅——<strong data-page-node-id="8Yn8GutAAj2gdea2yYWkLy">這是第一道證偽測試</strong></td>
+        </tr>
+        <tr data-page-node-id="fjl6rjKX2z8NdqI0jnWpVe">
+          <td data-page-node-id="O96JadrsLceuKVQJ17uGyJ"><strong data-page-node-id="lGocosQCKwrzA7UBLLTzIm">中期</strong><br data-page-node-id="OFUtEFBtjdYYN0v3drfMlV"><span class="dim" data-page-node-id="rhhh7KvA6HiNfMziTzVBHE">2026 Q4</span></td>
+          <td class="dim" data-page-node-id="aJpa7YkHM9F04kQ03u8efR">Mate XT 2 與 Mate 90 首銷節奏與現貨供應；設備商新簽訂單公告；封測廠擴產資本開支</td>
+          <td data-page-node-id="grei0B4m3I5DuWwckEn8bF">供貨是否充足，是<strong data-page-node-id="r9PHBRJ4E6VjLxbGHMmFVd">良率爬坡</strong>最直觀的信號</td>
+        </tr>
+        <tr data-page-node-id="PnsEy9c8uFJxXA1dCKJsNR">
+          <td data-page-node-id="Wiei1yym5giVPmTpnFpvkG"><strong data-page-node-id="UEboXtMRColm08wCigCu8h">長期</strong><br data-page-node-id="8KNPIAorbjtSWTMgbe9icn"><span class="dim" data-page-node-id="FK9KjKClq0R3IXSJ1FXCot">2027–2031</span></td>
+          <td class="dim" data-page-node-id="KQTHc7MSTiv46T6HPMEIEG">麒麟 2027（1μm）能否如期落地；2028–2029 流片進度；2031 年「等效 1.4nm」時間線</td>
+          <td data-page-node-id="zc2kSG1SIgbnxNNPl7tsgy">決定韜定律最終是<strong data-page-node-id="Adm6EtWjvuJCZ883NpzUb7">「產業新路徑」還是「一次漂亮的工程敘事」</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box gold" data-page-node-id="vzFJ3xrVXOdWkqQljBEL6e">
+    <div class="bt" data-page-node-id="eBMmJC446tXITWbkMFhIb9">◆ 收束：兩件事可以同時成立</div>
+    <p data-page-node-id="Kkh6mIxSCrux8QqhHiEzsT"><strong data-page-node-id="xebmQxBrK5KPEC7iu3zcq7">「這是一條真實、有效、被逼出來的工程道路」</strong>與<strong data-page-node-id="tReKrjkIt97JOhmtxrZfsE">「『定律』之名與部分宣傳口徑尚未經受檢驗」</strong>，兩者並不矛盾。華為在沒有 EUV 的條件下，用架構與封裝創新拿到接近更先進製程的系統能效——這份工程成就值得肯定；而「定律」是贈予底層原創者的學術勳章，是否配得上，需要時間與第三方驗證來回答，而不是靠發布會的大屏幕。</p>
+    <p data-page-node-id="V8hpKXERdYtYo4akQ2LEoi">何庭波在論文結尾引用了西西弗斯的神話：推石頭上山的迭代週而復始，但與神話不同的是，芯片這座山坡會通向某處——每一個循環，都會留下一顆算得更快、耗得更少的芯片。</p>
+  </div>
+</section>
+
+<!-- ============ 來源 ============ -->
+<section id="sources" data-page-node-id="gRXUITiEWLcmBiomUdQUYG">
+  <h2 data-page-node-id="Hu7eYUFWp3Jh4GHZX6A5kO"><span class="num" data-page-node-id="ITF8BY9YDJXeRMzmcLSB64">附</span>資料來源與可信度說明</h2>
+  <div class="box" data-page-node-id="6dk3LtVKxpOe2UoArSsEmN">
+    <div class="bt" data-page-node-id="K9BaTQzfexzJrs4225fvXO">◆ 本報告的證據分級</div>
+    <p data-page-node-id="F64v0p8Z0N7QtEOn8ooLlv"><strong data-page-node-id="PdCjLJCbPGn1W6hTwEDHZL">官方一手</strong>：華為官網新聞稿（2026-05-25 ISCAS 發布）、何庭波 ChinaXiv 系列預印本（V1 5/25、V2 7/4、V3 9/4）、發布會官方披露。</p>
+    <p data-page-node-id="gnZn3FUNbwViGOmWVxwxhl"><strong data-page-node-id="joBfVdOaycBonryz1uEoVD">主流媒體</strong>：人民日報客戶端、新華財經／經濟參考報、經濟日報、中國青年報、上海證券報·中國證券網、南方都市報、深圳特區報、央廣網、央視網。</p>
+    <p data-page-node-id="fOxEhTcFz8yqU08lynpxjU"><strong data-page-node-id="klLdqOp7rNtklSZwUfPrEi">行業與第三方</strong>：TechInsights、SemiAnalysis、Tech Times、Nextronics Times、Counterpoint Research、IDC、彭博社（DeepSeek 採購報導）。</p>
+    <p data-page-node-id="N8N6xcTStMpOZYxsTgH5r2"><strong data-page-node-id="dqHuKUb3aFEOIS25YC3jxB">公開質疑</strong>：楊學志（華為前資深科學家）於觀察者網風聞社區發文；王小東公開發言；黃仁勳公開評價。</p>
+    <p data-page-node-id="0RRG4kgSRhFLRKlAceepHB"><strong data-page-node-id="I8MIqCEHLMKg2E2bv5SzCs">需要標註為未驗證的部分</strong>：所有 Geekbench 分數（工程機洩露／第三方彙整）、所有的功耗與密度提升數字（華為自報）、DeepSeek 採購規模（彭博社引述知情人士，雙方未官宣）、代工製程節點（供應鏈推測，華為未確認）。</p>
+  </div>
+  <ul class="src" data-page-node-id="Bo1nbssQCl7OD3WHvQA27i">
+    <li data-page-node-id="4QQXB6csPnflVSRQK6emrk">華為官方新聞稿：〈華為發表韜(τ)定律，實現晶體管密度與系統性能突破〉，2026-05-25。</li>
+    <li data-page-node-id="QQ5F1hG8cd217je0vhX274">新華財經：〈麒麟回歸 華為時隔六年再次發布高性能芯片〉，2026-09-08。</li>
+    <li data-page-node-id="IGiTF8UXp7rVDYgXlnp0JG">經濟參考報：〈華為發布手機新品 國產芯片打開性能新空間〉，2026-09-08。</li>
+    <li data-page-node-id="rRewEYuJAgyV6siLM57axF">中國工信新聞網：〈華為首發「韜定律」芯片，麒麟芯片時隔六年迎來更新〉，2026-09-07。</li>
+    <li data-page-node-id="WESqaCS3LwIojgGe4vnaxi">中國網財經：〈華為何庭波再論韜定律 正面拆解 3D 堆疊散熱難題〉，2026-09-07。</li>
+    <li data-page-node-id="UPmOJkYD7QMay5q7Gg23eH">中國青年報：〈「韜定律」：在時間的縫隙裡突圍〉，2026-05-27。</li>
+    <li data-page-node-id="QvFQg8JLzCcQBuCmn92opW">觀察者網風聞社區：楊學志〈我為什麼反對何庭波女士的「韜定律」宣傳〉，2026-05-28。</li>
+    <li data-page-node-id="CdjGtNTWW30MtFBAz7eu3B">Tech Times：〈Huawei Kirin 9050 Pro Launches: LogicFolding Moves From Roadmap to Silicon〉，2026-09-07。</li>
+    <li data-page-node-id="fXi6rx3L0hHfBPUlz5JVB0">Nextronics Times：〈Huawei Mate XT 2 Brings Kirin 9050 Pro to Tri-Fold Phones〉，2026-09。</li>
+    <li data-page-node-id="8xQzHx6Lhyjsud50v2oT8D">彭博社：DeepSeek 擬採購 16 萬顆昇騰 950DT 報導，2026-09-04（經多家中文財經媒體轉述）。</li>
+  </ul>
+</section>
+
+<footer data-page-node-id="4iSi4rkNaUPta4Su4E84vF">
+  本報告基於 2026 年 9 月 10 日前可公開檢索的資料整理。<br data-page-node-id="L6YzxXUrpGBJKGhoJg6gq9">
+  晶片參數與產品配置以華為官方最終發布為準；所有自報數據均未經第三方獨立驗證，請以真機拆解與獨立實測為準。<br data-page-node-id="W0cqKBVEfcyjOrn3mpjG1n">
+  報告僅供技術研究參考，不構成任何投資建議。
+</footer>
+
+</div>
+</body>
+</html>
