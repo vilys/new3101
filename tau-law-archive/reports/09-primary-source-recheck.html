@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一手來源覆核：六個數字，三個站得住</title>
+<style>
+:root{
+  --bg:#141416; --surface:#1c1c1f; --surface2:#232327;
+  --text:#e8e6e1; --text2:#a8a5a0; --text3:#75726e;
+  --line:#2f2f34; --line2:#3d3d44;
+  --red:#e24b4a; --red-bg:#2a1516; --red-line:#7a2725;
+  --amber:#ef9f27; --amber-bg:#2a1f0d; --amber-line:#7a5410;
+  --teal:#1d9e75; --teal-bg:#0f2820; --teal-line:#1a5a43;
+  --blue:#378add; --blue-bg:#12202f; --blue-line:#1c4a75;
+  --purple:#7f77dd; --purple-bg:#1c1a30; --purple-line:#3d3878;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px; line-height:1.78; letter-spacing:.01em;
+}
+.wrap{max-width:900px; margin:0 auto; padding:56px 28px 96px;}
+header{border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:40px;}
+.eyebrow{font-size:12px; letter-spacing:.16em; color:var(--text3); text-transform:uppercase; margin-bottom:14px;}
+h1{font-size:29px; font-weight:600; line-height:1.38; margin:0 0 16px; letter-spacing:-.01em;}
+.sub{color:var(--text2); font-size:14px; margin:0;}
+h2{font-size:20px; font-weight:600; margin:56px 0 20px; padding-top:28px; border-top:1px solid var(--line); letter-spacing:-.005em;}
+h2:first-of-type{border-top:none; padding-top:0;}
+h3{font-size:16px; font-weight:600; margin:32px 0 12px; color:var(--text);}
+h4{font-size:14px; font-weight:600; margin:22px 0 8px; color:var(--text2);}
+p{margin:0 0 15px;}
+ul,ol{margin:0 0 16px; padding-left:22px;}
+li{margin-bottom:8px;}
+strong{font-weight:600; color:#fff;}
+em{color:var(--text2); font-style:normal;}
+code{background:var(--surface2); padding:2px 6px; border-radius:4px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; color:#d9d5cd;}
+a{color:var(--blue); text-decoration:none;}
+
+.callout{background:var(--surface); border-left:3px solid var(--line2); border-radius:0 8px 8px 0; padding:18px 22px; margin:24px 0;}
+.callout.red{border-left-color:var(--red); background:var(--red-bg);}
+.callout.amber{border-left-color:var(--amber); background:var(--amber-bg);}
+.callout.teal{border-left-color:var(--teal); background:var(--teal-bg);}
+.callout.blue{border-left-color:var(--blue); background:var(--blue-bg);}
+.callout.purple{border-left-color:var(--purple); background:var(--purple-bg);}
+.callout p:last-child{margin-bottom:0;}
+.callout .ct{font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; opacity:.75;}
+
+.verdict{background:var(--surface); border:1px solid var(--line2); border-radius:10px; padding:22px 26px; margin:26px 0;}
+.verdict h4{margin-top:0;}
+.verdict p:last-child{margin-bottom:0;}
+
+table{width:100%; border-collapse:collapse; margin:20px 0; font-size:13.5px;}
+th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{color:var(--text3); font-weight:500; font-size:12px; letter-spacing:.06em; text-transform:uppercase; border-bottom:1px solid var(--line2);}
+tbody tr:hover{background:var(--surface);}
+td strong{color:#fff;}
+
+.tag{display:inline-block; font-size:10.5px; padding:1px 6px; border-radius:3px; border:1px solid; margin-left:4px; vertical-align:1px; white-space:nowrap;}
+.t-ok{color:var(--teal); border-color:var(--teal-line); background:var(--teal-bg);}
+.t-off{color:var(--blue); border-color:var(--blue-line); background:var(--blue-bg);}
+.t-ind{color:var(--amber); border-color:var(--amber-line); background:var(--amber-bg);}
+.t-inf{color:var(--purple); border-color:var(--purple-line); background:var(--purple-bg);}
+.t-chk{color:var(--red); border-color:var(--red-line); background:var(--red-bg);}
+
+.num{font-variant-numeric:tabular-nums;}
+.hl{background:linear-gradient(transparent 62%, rgba(55,138,221,.22) 62%); padding:0 2px;}
+
+footer{margin-top:64px; padding-top:24px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text3);}
+footer p{margin:0 0 8px;}
+
+@media (max-width:640px){
+  .wrap{padding:36px 18px 64px;}
+  h1{font-size:23px;}
+  table{font-size:12.5px;}
+  th,td{padding:7px 8px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Primary-source recheck · 中英雙語 · 2026-11-29</div>
+  <h1>一手來源覆核：六個數字，三個站得住</h1>
+  <p class="sub">不問「誰說了什麼」，只問「原始文件怎麼寫」。用 SemiAnalysis 的矽片拆解、中芯的港交所財報、ISSCC 議程草案、Geekbench 原始資料庫，逐條對回前八輪的結論。結果是：<strong>有三條要改寫，有一條要降級，還有一條根本查不到。</strong></p>
+</header>
+
+<h2>一、為什麼要重做一次</h2>
+
+<p>前八輪有一個結構性弱點，我這次才徹底看清：<strong>多數數字是「中文財經媒體轉述」的第三手</strong>。同一個「晶體管密度 +55%」，從論文到發布會到媒體到自媒體，每轉一手就掉一點限定詞。八輪下來我修正過十六次，其中有幾次就是這樣產生的。</p>
+
+<p>所以這次換三條規矩：</p>
+
+<ol>
+  <li><strong>能用原始文件就不用報導。</strong>財報看港交所公告、議程看 IEEE 草案、跑分看 Geekbench 資料庫，不看「據報導」。</li>
+  <li><strong>英文一手優先於中文轉述。</strong>SemiAnalysis 的 STEEL 實驗室有一份用 TEM 截面做的麒麟 9030 拆解，那是目前最硬的第三方物理證據。</li>
+  <li><strong>查不到就寫查不到。</strong>不用推理補空白，這是前八輪最重要的一條紀律。</li>
+</ol>
+
+<table>
+  <thead><tr><th>級別</th><th>定義</th><th>本報告中的例子</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A</strong></td><td>原始文件：財報、交易所公告、學會議程、官方資料庫</td><td>中芯 Q3 港交所公告、華為半年報、Geekbench Browser</td></tr>
+    <tr><td><strong>B</strong></td><td>一手研究但經轉述：獨立實驗室報告、通訊社獨家</td><td>SemiAnalysis STEEL 拆解（我讀的是中文轉述版）、路透華力微獨家</td></tr>
+    <tr><td><strong>C</strong></td><td>爆料、自媒體、未具名消息</td><td>數碼閒聊站的 2084 分、財富號的「60% 驗證數據」</td></tr>
+  </tbody>
+</table>
+
+<div class="callout amber">
+  <div class="ct">先說結論</div>
+  <p>前八輪的<strong>方向判斷</strong>站得住：「架構取勝、製程受限」「瓶頸換了國籍沒有消失」「五道閘門串聯」。但<strong>三個具體數字要重寫</strong>：238 MTr/mm² 的分母不是你想的那個、2084 分不是實測、中芯的手機依賴度已經明顯下降。</p>
+</div>
+
+<h2>二、第一個數字：238 MTr/mm² 的分母是什麼</h2>
+
+<p>這是整個韜定律敘事裡最常被引用、也最容易被誤讀的數字。官方口徑：155 → 238 MTr/mm²，提升 53.5%。</p>
+
+<p>真相是：<strong>238 是把兩層晶體管的總數，除以「單層」的投影面積。</strong> 換句話說，分子算了兩層、分母只算一層。</p>
+
+<p>第三方拆解給了分母的實際尺寸：兩顆裸片各 <strong>120.65 mm²</strong>（11.13 × 10.84 mm），總矽面積 <strong>241.3 mm²</strong>。<span class="tag t-ok">已印證・幾何</span></p>
+
+<div class="callout blue">
+  <div class="ct">這句話要記住</div>
+  <p><strong>密度上升的同時，矽成本也上升了。</strong> 這不是「免費的密度」——它是用兩倍的矽面積，換來帳面上 1.53 倍的密度。VLSI Korea 的分析把這句話寫得很直白：「Density rose and silicon cost rose at the same time.」</p>
+</div>
+
+<p>更具體的參照是：如果用同一種算法去算 AMD 的 MI450X（N2 頂層 + N3P 底層），理論密度高達 <strong>460.2 MTr/mm²</strong>，遠超華為 2031 年的目標 295。<span class="tag t-ind">間接</span> 這就是為什麼 SemiAnalysis 對這個數字保持警惕——<strong>不是造假，是口徑不同</strong>。</p>
+
+<p>所以正確的引用方式是：</p>
+
+<ul>
+  <li>說「封裝等效密度 238 MTr/mm²」——可以。</li>
+  <li>說「製程密度達到 238」——<strong>錯</strong>。中芯 N+3 的真實庫密度是 113.4。</li>
+</ul>
+
+<h2>三、第二個數字：113.4 MTr/mm²，中芯的真實位置</h2>
+
+<p>這是這輪最有價值的一組數據，來自 SemiAnalysis 旗下 STEEL 實驗室對麒麟 9030 Pro（Mate 80 Pro）的首次公開拆解，2026 年 6 月 14 日發布。<span class="tag t-ind">一手報告・經中文轉述</span></p>
+
+<table>
+  <thead><tr><th>指標</th><th>中芯 N+3</th><th>對照</th><th>意義</th></tr></thead>
+  <tbody>
+    <tr><td>Bohr 密度</td><td><strong>113.4 MTr/mm²</strong></td><td>台積電 N6：107.7</td><td>略勝，等於用 DUV 做到 N6 級</td></tr>
+    <tr><td>M0 間距</td><td><strong>32.5 nm</strong></td><td>Intel 18A：36 nm</td><td>更細，但這是 cherry-picked metric</td></tr>
+    <tr><td>圖案化</td><td>SAQP（自對準四重）</td><td>N6：SADP（雙重）</td><td>光罩更多、套刻更難、成本更高</td></tr>
+    <tr><td>標準單元高度</td><td>228 nm</td><td>N6：相當</td><td>—</td></tr>
+    <tr><td>接觸閘極間距</td><td>57 nm</td><td>N6：相當</td><td>—</td></tr>
+    <tr><td>鰭片深寬比</td><td>9.5 : 1</td><td>N6：7.8 : 1</td><td>靜電控制更好，但結構更脆弱</td></tr>
+    <tr><td>高密度庫對比</td><td>—</td><td>Intel 18A 高約 <strong>38%</strong></td><td>單點贏，整體仍輸</td></tr>
+  </tbody>
+</table>
+
+<p>拆解還原了幾個工藝手法：COAG（主動區上方接觸）、SDB（單擴散區斷裂）、每顆晶體管只用兩片鰭、M1 層採用罕見的 3:2 金屬對閘極比例——這個比例台積電在 N3B 之後、Intel 在 10nm 家族之後都已放棄，只剩三星還在用。<span class="tag t-ind">間接</span></p>
+
+<div class="verdict">
+  <h4>這組數字的正確讀法</h4>
+  <p><strong>中芯用純 DUV、四重曝光，做到了台積電 N6 的邏輯密度。</strong> 這是實打實的工程成就，也是韜定律唯一的物理底座。</p>
+  <p>但代價寫在同一張表裡：更多光罩、更嚴的套刻、更貴的每一步。所以「追平台積電 N6」和「能賺錢地追平台積電 N6」是兩件事——<strong>前者已成立，後者未成立。</strong></p>
+</div>
+
+<h2>四、第三個數字：2084 分，它不是實測</h2>
+
+<p>這一條我要把上一輪的標註降級。</p>
+
+<p>2084 分來自 2026 年 9 月 4 日數碼閒聊站的一則爆料：某國產芯片在 3.1GHz 下 Geekbench 6 單核 2084，較前代提升 12.4%。他<strong>沒有點名型號</strong>，網友推測是麒麟 9050。<span class="tag t-chk">爆料</span></p>
+
+<p>我去查了原始資料庫。結果是：</p>
+
+<ul>
+  <li>Geekbench 6 搜尋 <code>Kirin 9050</code> → <strong>「Your search did not match any Geekbench 6 CPU results.」</strong> 零結果。</li>
+  <li>搜尋 <code>Mate 90</code> → 只有兩筆記錄，但兩筆都是 <strong>Intel Core i5-13600KF、平台標示 Android、上傳於 2023 與 2024 年</strong> 的偽造條目。</li>
+</ul>
+
+<div class="callout red">
+  <div class="ct">資料衛生</div>
+  <p>Geekbench Browser 的裝置名稱是<strong>可以任意填寫的</strong>。那兩筆「Mate 90」用的是桌面 Intel CPU，卻標成 Android 平台——這說明<strong>用型號名稱檢索跑分庫，本身就不可靠</strong>。真正的驗證要看 SoC 字串、主機板代號與上傳時間是否自洽。</p>
+</div>
+
+<p>所以 2084 的準確身份是：<strong>爆料者轉述的「官方數據」，不是零售機的獨立實測。</strong> 它可能為真——數值與 3.1GHz 的公開規劃吻合——但證據等級是 C，不是 A。</p>
+
+<p>順帶修一個算術錯誤：2084 / 1854 = <strong>+12.4%</strong>。另有媒體寫「+18%」，與同一組基數對不上，那條是錯的。</p>
+
+<h2>五、第四個數字：1.5 μm 鍵合，證了幾何，沒證性能</h2>
+
+<p>極客灣的切片與 Kurnal Insights 的 die shot 交叉比對後，幾何結構目前是清楚的：</p>
+
+<table>
+  <thead><tr><th>項目</th><th>數值</th><th>狀態</th></tr></thead>
+  <tbody>
+    <tr><td>裸片數</td><td>兩顆，面對面堆疊</td><td><span class="tag t-ok">已印證</span></td></tr>
+    <tr><td>單顆面積</td><td>120.65 mm²（11.13 × 10.84）</td><td><span class="tag t-ok">已印證</span></td></tr>
+    <tr><td>鍵合間距</td><td>1.5 μm</td><td><span class="tag t-ok">已印證</span></td></tr>
+    <tr><td>鍵合點總數</td><td>&gt; 5,000 萬</td><td><span class="tag t-ok">已印證</span></td></tr>
+    <tr><td>有效信號互連</td><td>&gt; 500 萬</td><td><span class="tag t-ok">已印證</span></td></tr>
+    <tr><td>TSV 數量</td><td>約 8 萬，禁布區佔下層約 8%</td><td><span class="tag t-ind">間接</span></td></tr>
+    <tr><td>跨 die 帶寬</td><td>125 TB/s</td><td><span class="tag t-off">官方口徑</span></td></tr>
+    <tr><td>製程節點</td><td>推測邏輯 die N+3、SRAM die N+2</td><td><span class="tag t-chk">未經華為確認</span></td></tr>
+    <tr><td>良率</td><td>未披露</td><td><span class="tag t-chk">查不到</span></td></tr>
+  </tbody>
+</table>
+
+<p>VLSI Korea 的判語很克制，值得完整引用：<em>「Teardown confirms geometry only. It confirms neither performance nor yield.」</em> 拆解只證明幾何，不證明性能，也不證明良率。</p>
+
+<p>而華為自己披露的設計約束，反而把難度寫得最清楚：鍵合間距與頂層金屬間距的齒輪比要 &lt; 3、對準精度 &lt; 0.5 μm、TSV 間距 &lt; 6 μm、缺陷率 &lt; 100 ppm。<span class="tag t-off">官方口徑</span></p>
+
+<p>所以這條的定性是：<strong>它已經從「廠商敘事」升格為「可複核的工程事實」，但這個事實的邊界只到「它長這樣」，不到「它有多好、能不能穩定地做出來」。</strong></p>
+
+<h2>六、第五個數字：中芯 Q3，增長引擎換了</h2>
+
+<p>以下是港交所公告與中芯官網新聞稿的原始數字，2026 年 11 月 12 日發布。<span class="tag t-ok">已印證・A 級</span></p>
+
+<table>
+  <thead><tr><th>項目</th><th>2026 Q3</th><th>環比</th><th>同比</th></tr></thead>
+  <tbody>
+    <tr><td>銷售收入</td><td><strong>31.90 億美元</strong></td><td>+6.1%</td><td>+33.9%</td></tr>
+    <tr><td>毛利</td><td>9.532 億美元</td><td>+25.3%</td><td>+82.3%</td></tr>
+    <tr><td>毛利率</td><td><strong>29.9%</strong></td><td>+4.6 pt</td><td>+7.9 pt</td></tr>
+    <tr><td>產能利用率</td><td><strong>97.3%</strong></td><td>+3.6 pt</td><td>+1.5 pt</td></tr>
+    <tr><td>銷售晶圓</td><td>303.4 萬片（8 吋 equiv）</td><td>+5.7%</td><td>+21.4%</td></tr>
+    <tr><td>月產能</td><td>111.67 萬片（8 吋 equiv）</td><td>+1.8%</td><td>—</td></tr>
+    <tr><td>資本開支</td><td>10.943 億美元</td><td>−40.4%</td><td>—</td></tr>
+    <tr><td>Q4 指引</td><td>收入 +4~6%，毛利率 <strong>26~28%</strong></td><td>—</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<p>真正有意思的是結構，不是總量：</p>
+
+<table>
+  <thead><tr><th>維度</th><th>2026 Q3</th><th>2025 Q3</th><th>變化</th></tr></thead>
+  <tbody>
+    <tr><td>中國區收入佔比</td><td><strong>90.8%</strong></td><td>86.2%</td><td>+4.6 pt</td></tr>
+    <tr><td>智能手機</td><td><strong>14.3%</strong></td><td>21.5%</td><td><strong>−7.2 pt</strong></td></tr>
+    <tr><td>電腦與平板</td><td>18.3%</td><td>15.2%</td><td>+3.1 pt</td></tr>
+    <tr><td>消費電子</td><td>40.6%</td><td>43.4%</td><td>−2.8 pt</td></tr>
+    <tr><td>工業與汽車</td><td><strong>19.3%</strong></td><td>11.9%</td><td><strong>+7.4 pt</strong></td></tr>
+    <tr><td>12 吋晶圓</td><td>78.9%</td><td>77.0%</td><td>+1.9 pt</td></tr>
+  </tbody>
+</table>
+
+<div class="callout teal">
+  <div class="ct">這一格改寫了舊判斷</div>
+  <p>前幾輪我說「中芯靠華為手機晶片吃飯」——<strong>這句話現在不準了。</strong> 手機佔比一年掉了 7.2 個百分點，工業與汽車補上 7.4 個百分點，兩者幾乎完全對沖。</p>
+  <p>中芯的增長引擎，正在從「手機先進線」轉向「成熟製程＋汽車工控＋AI 配套」。<strong>這對韜定律是壞消息也是好消息</strong>：壞在 AI 先進線的營收佔比仍小、擴產缺乏財務彈性；好在它不必把命押在單一客戶身上。</p>
+</div>
+
+<p>還有一個細節值得留意：<strong>Q3 資本開支環比掉了 40%</strong>（18.36 億 → 10.94 億美元），而管理層給的 Q4 毛利率指引是 26–28%，比 Q3 的 29.9% 低。<span class="tag t-ok">已印證</span> 這組合起來說明一件事：<strong>折舊還在往上走，價格與產品組合的紅利開始吃完了。</strong></p>
+
+<h2>七、第六個數字：華為半年報，利潤的真實壓力</h2>
+
+<p>2026 年 8 月 31 日，華為投資控股在北京金融資產交易所披露半年報。<span class="tag t-ok">已印證・A 級</span></p>
+
+<table>
+  <thead><tr><th>項目</th><th>2026 H1</th><th>同比</th></tr></thead>
+  <tbody>
+    <tr><td>營業收入</td><td>4,678.19 億元</td><td>+9.55%</td></tr>
+    <tr><td>歸母淨利潤</td><td><strong>234.28 億元</strong></td><td><strong>−36.77%</strong></td></tr>
+    <tr><td>合併淨利潤</td><td>238.09 億元</td><td>−35.99%</td></tr>
+    <tr><td>研發費用</td><td><strong>1,213.82 億元</strong></td><td>+25.2%（佔營收 25.94%）</td></tr>
+    <tr><td>綜合毛利率</td><td>46.11%</td><td>−1.36 pt</td></tr>
+    <tr><td>經營現金流</td><td><strong>−398.85 億元</strong></td><td>去年為 +311.83 億元</td></tr>
+    <tr><td>存貨</td><td>2,774.94 億元</td><td>+42.28%</td></tr>
+  </tbody>
+</table>
+
+<p>前幾輪我把利潤下滑主要歸因於「存儲漲價」。這次看原始數字，<strong>要拆成三股力量</strong>：</p>
+
+<ol>
+  <li><strong>研發</strong>：+244 億元，佔營收突破四分之一——這是主動選擇。</li>
+  <li><strong>營業成本</strong>：+12.39%，比營收增速快近 3 個百分點——這是被動承受。</li>
+  <li><strong>存儲漲價</strong>：體現在存貨 +42.28%、購買商品支付的現金 +35.3%，以及經營現金流由正轉負。</li>
+</ol>
+
+<p>存貨從 1,950 億增到 2,775 億，時間點與存儲暴漲完全重合。華為數據存儲副總裁的說法是「提前預判、鎖定產能」。<span class="tag t-ind">間接</span> 這在策略上是對的，在財務上就是<strong>把現金換成了庫存</strong>——這也是為什麼 Mate 90 必須賣貴。</p>
+
+<h2>八、深入路線一：華為—中芯—華力，三廠對照</h2>
+
+<p>上一輪我建議把這三家的節點與產能做成一張可季度更新的表。這是目前的版本，每一格都掛了來源。</p>
+
+<table>
+  <thead><tr><th></th><th>華為（設計＋系統）</th><th>中芯國際（主力代工）</th><th>華力微（第二供應商）</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>角色</strong></td>
+      <td>定義架構、參與工藝、鎖定產能</td>
+      <td>國內唯一規模化先進邏輯</td>
+      <td>華虹旗下，7nm 追趕者</td>
+    </tr>
+    <tr>
+      <td><strong>節點</strong></td>
+      <td>N+3（邏輯）／N+2（SRAM）<span class="tag t-chk">推測</span></td>
+      <td>N+2 量產、N+3 量產</td>
+      <td>7nm 導入中，現有 Fab6 為 22/28nm</td>
+    </tr>
+    <tr>
+      <td><strong>2026 產能</strong></td>
+      <td>無自有先進產能；在中芯約 1.5 萬片/月<span class="tag t-ind">間接</span></td>
+      <td>N+2 年底目標 7 萬片/月；全廠 111.67 萬片/月（8 吋 equiv）</td>
+      <td>年底目標數千片/月<span class="tag t-ind">路透</span></td>
+    </tr>
+    <tr>
+      <td><strong>良率</strong></td>
+      <td>未披露</td>
+      <td>N+2 約 50%，剛跨盈虧線<span class="tag t-ind">間接</span></td>
+      <td>未知，分析師普遍認為偏低</td>
+    </tr>
+    <tr>
+      <td><strong>成本</strong></td>
+      <td>—</td>
+      <td>較台積電同級高 40–50%<span class="tag t-ind">間接</span></td>
+      <td>未知；外界質疑「做得出來但賺不到錢」</td>
+    </tr>
+    <tr>
+      <td><strong>關鍵制約</strong></td>
+      <td>先進封裝、HBM、三維 EDA</td>
+      <td>無 EUV、SAQP 四重曝光、折舊壓力</td>
+      <td>設備（新凱來支援）、良率、客戶認證</td>
+    </tr>
+    <tr>
+      <td><strong>已驗證動態</strong></td>
+      <td>麒麟 9050 量產、昇騰 950 搭自研 HBM</td>
+      <td>Q3 毛利率 29.9%、利用率 97.3%</td>
+      <td>壁仞已在該線 tape-out<span class="tag t-ind">路透</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>華力微這條線，比想像中實</h3>
+
+<p>2026 年 3 月 16 日路透獨家，引述四位知情人士：華力微正在上海廠籌備 7nm，將成為中國第二家掌握該工藝的廠商；<strong>華為一直與華虹合作開發 7nm</strong>；研發自去年在華虹六廠啟動，獲包括<strong>新凱來（SiCarrier）</strong>在內的國產設備商支援。<span class="tag t-ind">一手報導・B 級</span></p>
+
+<p>同時，華虹半導體 2025 年 12 月公告收購華力微約 97.5% 股權，募資 75.6 億元用於技術升級；2026 年 9 月完成交割。華虹 Q3 2026 營收 9.87 億美元、毛利率 24.6%、淨利 +147.1%。<span class="tag t-ok">已印證</span></p>
+
+<div class="verdict">
+  <h4>這張表最該看的一格</h4>
+  <p>不是產能，是<strong>「第二供應商」這四個字本身的意義</strong>。華力微就算年底只出幾千片，也改變了三件事：華為有了備份、中芯有了議價壓力、國產設備有了第二個驗證場。</p>
+  <p>但它同時複製了中芯的老問題——<strong>沒有 EUV、良率未知、成本難有競爭力</strong>。分析師那句「做得出來但賺不到錢」，很可能在華力微身上重演一次。</p>
+</div>
+
+<h2>九、深入路線二：記憶體，韜定律的下一站</h2>
+
+<p>IEEE 公布 ISSCC 2027 議程草案，華為有四篇論文入選。<span class="tag t-ind">議程草案・經媒體轉述</span> 其中一篇的標題資訊量極大：</p>
+
+<div class="callout purple">
+  <div class="ct">Paper title</div>
+  <p><em>「A 64-Channel 4096-DQ Custom HBM with Memory Controllers and 5-Layer Wafer-on-Wafer Hybrid Bonding」</em></p>
+  <p>作者單位：華為深圳。發表時間：2027 年 2 月 16 日。</p>
+</div>
+
+<p>三個關鍵詞，每一個都指向不同的東西：</p>
+
+<ul>
+  <li><strong>4096-DQ</strong>：是 HBM4 標準 2048-bit 的兩倍。走的是「加寬接口」而非「提高單引脚速率」的路線。</li>
+  <li><strong>5-Layer W2W</strong>：五層晶圓對晶圓混合鍵合——這是把邏輯折疊的工藝，搬到記憶體上。</li>
+  <li><strong>with Memory Controllers</strong>：把記憶體控制器包進 HBM 裡，這是「定制 HBM」的核心，等於繞開了 JEDEC 標準件的限制。</li>
+</ul>
+
+<p>另外三篇也值得記一筆：LogicFolding 旗艦移動 SoC、33A 三維堆疊 IVR（系統功耗降 59W）、212.5 Gb/s 有線通信（71.3 fs 抖動）。</p>
+
+<p>而已經落地的部分：昇騰 950 系列已搭載自研 HBM——950PR 為 128GB / 1.6TB/s，950DT 為 144GB / 4TB/s，對應 HiBL 1.0 與 HiZQ 2.0 兩套方案。<span class="tag t-ind">間接</span></p>
+
+<p>還有一個容易漏掉的訊號：SemiAnalysis 拆解麒麟 9030 Pro 時發現，<strong>Pro Max 版本的 DRAM 同時出現三星與長鑫存儲的封裝</strong>——這意味著國產存儲已經進入華為旗艦供應鏈，不是「未來可能」，是「已經在裡面」。<span class="tag t-ind">間接</span></p>
+
+<h2>十、我這輪改了什麼</h2>
+
+<table>
+  <thead><tr><th>之前的說法</th><th>本輪判定</th><th>修正後</th></tr></thead>
+  <tbody>
+    <tr><td>晶體管密度 238 MTr/mm²，+55%</td><td><strong>改寫</strong></td><td>238 是「兩層除以單層面積」的封裝密度；官方增幅為 53.5%；真實庫密度 113.4</td></tr>
+    <tr><td>GB6 單核 2084，落後驍龍 27–35%</td><td><strong>降級</strong></td><td>2084 是爆料非實測，Geekbench 資料庫零對應記錄；比較基準因此也不穩</td></tr>
+    <tr><td>麒麟 9050 用 N+3／N+2 雙節點</td><td><strong>降級</strong></td><td>為第三方推測，華為未披露代工廠、節點與良率</td></tr>
+    <tr><td>中芯靠手機晶片吃飯</td><td><strong>證偽</strong></td><td>手機佔比一年從 21.5% 降至 14.3%，工業汽車從 11.9% 升至 19.3%</td></tr>
+    <tr><td>華為利潤下滑主因是存儲漲價</td><td><strong>補全</strong></td><td>研發 +25.2%、成本 +12.39%、存儲漲價三者疊加；現金流轉負、存貨 +42.28%</td></tr>
+    <tr><td>華力微 7nm 屬傳聞</td><td><strong>升級</strong></td><td>路透四位知情人士，華為參與開發，新凱來提供設備支援，年底目標數千片/月</td></tr>
+    <tr><td>「華為貢獻 60% 工藝驗證數據」</td><td><strong>維持不採信</strong></td><td>僅財富號／頭條級來源，且同批文章出現「良率 55%→91%」，與 50% 說法直接衝突</td></tr>
+    <tr><td>「華為鎖定中芯 5 年產能」</td><td><strong>待核</strong></td><td>找不到一手來源，未見雙方公告</td></tr>
+  </tbody>
+</table>
+
+<h2>十一、下一個能驗證的節點</h2>
+
+<table>
+  <thead><tr><th>時間</th><th>事件</th><th>判別標準</th></tr></thead>
+  <tbody>
+    <tr><td><strong>2026 年底</strong></td><td>華力微 7nm 是否真出片</td><td>月產能達數千片、且有非壁仞客戶 tape-out</td></tr>
+    <tr><td><strong>2027-01-11</strong></td><td>BIS 50% 關聯方規則自動恢復</td><td>是否再延期；有無新文件</td></tr>
+    <tr><td><strong>2027-02-16</strong></td><td>ISSCC：4096-DQ 定制 HBM</td><td>實測帶寬、功耗、良率是否披露</td></tr>
+    <tr><td><strong>2027 H1</strong></td><td>麒麟 2027（1μm 鍵合、3.39GHz）</td><td>GB7 單核能否上 2200+</td></tr>
+    <tr><td><strong>持續</strong></td><td>中芯 Q4 毛利率</td><td>能否守住 26–28% 指引（成本壓力測試）</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <div class="ct">一句話收束</div>
+  <p>這一輪最大的收穫不是找到新料，而是發現<strong>「數字正確」和「數字有意義」是兩件事</strong>。238 是真的，但它量的是封裝不是製程；113.4 是真的，但它量的是庫密度不是產品性能；97.3% 是真的，但它量的是滿載不是景氣。</p>
+  <p>而 2084 分——那個被引用最廣的數字——在原始資料庫裡，<strong>一格都沒有。</strong></p>
+</div>
+
+<footer>
+  <p><strong>來源</strong>：中芯國際 2026 Q3 業績公告（港交所，2026-11-12）｜中芯國際官網新聞稿｜華為投資控股 2026 年半年度報告（2026-08-31）｜SemiAnalysis STEEL 實驗室麒麟 9030 拆解（2026-06-14，經中文轉述）｜路透社華力微 7nm 獨家（2026-03-16）｜IEEE ISSCC 2027 議程草案（經《每日經濟新聞》《科創板日報》轉述）｜Geekbench Browser 原始檢索（2026-11-29）｜VLSI Korea 結構分析｜極客灣拆解、Kurnal Insights die shot</p>
+  <p><strong>方法</strong>：所有數字標註證據等級（已印證／官方口徑／間接／推測／待核）。「已印證」指可回溯至原始文件或第三方物理量測；「官方口徑」指廠商自報且無獨立驗證。</p>
+  <p>本報告為公開資訊之查證與結構化整理，不構成投資建議。</p>
+</footer>
+
+</div>
+</body>
+</html>
