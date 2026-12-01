@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>開源的是烤箱，不是配方：DeepSeek 把昇騰生產推理碼交出來的那一天</title>
+<style>
+:root{
+  --bg:#141416; --surface:#1c1c1f; --surface2:#232327;
+  --text:#e8e6e1; --text2:#a8a5a0; --text3:#75726e;
+  --line:#2f2f34; --line2:#3d3d44;
+  --red:#e24b4a; --red-bg:#2a1516; --red-line:#7a2725;
+  --amber:#ef9f27; --amber-bg:#2a1f0d; --amber-line:#7a5410;
+  --teal:#1d9e75; --teal-bg:#0f2820; --teal-line:#1a5a43;
+  --blue:#378add; --blue-bg:#12202f; --blue-line:#1c4a75;
+  --purple:#7f77dd; --purple-bg:#1c1a30; --purple-line:#3d3878;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; padding:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-size:15px; line-height:1.78; letter-spacing:.01em;
+}
+.wrap{max-width:900px; margin:0 auto; padding:56px 28px 96px;}
+header{border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:40px;}
+.eyebrow{font-size:12px; letter-spacing:.16em; color:var(--text3); text-transform:uppercase; margin-bottom:14px;}
+h1{font-size:29px; font-weight:600; line-height:1.38; margin:0 0 16px; letter-spacing:-.01em;}
+.sub{color:var(--text2); font-size:14px; margin:0;}
+h2{font-size:20px; font-weight:600; margin:56px 0 20px; padding-top:28px; border-top:1px solid var(--line); letter-spacing:-.005em;}
+h2:first-of-type{border-top:none; padding-top:0;}
+h3{font-size:16px; font-weight:600; margin:32px 0 12px; color:var(--text);}
+h4{font-size:14px; font-weight:600; margin:22px 0 8px; color:var(--text2);}
+p{margin:0 0 15px;}
+ul,ol{margin:0 0 16px; padding-left:22px;}
+li{margin-bottom:8px;}
+strong{font-weight:600; color:#fff;}
+em{color:var(--text2); font-style:normal;}
+code{background:var(--surface2); padding:2px 6px; border-radius:4px; font-size:13px; font-family:ui-monospace,Menlo,Consolas,monospace; color:#d9d5cd;}
+a{color:var(--blue); text-decoration:none;}
+
+.callout{background:var(--surface); border-left:3px solid var(--line2); border-radius:0 8px 8px 0; padding:18px 22px; margin:24px 0;}
+.callout.red{border-left-color:var(--red); background:var(--red-bg);}
+.callout.amber{border-left-color:var(--amber); background:var(--amber-bg);}
+.callout.teal{border-left-color:var(--teal); background:var(--teal-bg);}
+.callout.blue{border-left-color:var(--blue); background:var(--blue-bg);}
+.callout.purple{border-left-color:var(--purple); background:var(--purple-bg);}
+.callout p:last-child{margin-bottom:0;}
+.callout .ct{font-size:12px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:8px; opacity:.75;}
+
+.verdict{background:var(--surface); border:1px solid var(--line2); border-radius:10px; padding:22px 26px; margin:26px 0;}
+.verdict h4{margin-top:0;}
+.verdict p:last-child{margin-bottom:0;}
+
+table{width:100%; border-collapse:collapse; margin:20px 0; font-size:13.5px;}
+th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+th{color:var(--text3); font-weight:500; font-size:12px; letter-spacing:.06em; text-transform:uppercase; border-bottom:1px solid var(--line2);}
+tbody tr:hover{background:var(--surface);}
+td strong{color:#fff;}
+
+.tag{display:inline-block; font-size:10.5px; padding:1px 6px; border-radius:3px; border:1px solid; margin-left:4px; vertical-align:1px; white-space:nowrap;}
+.t-ok{color:var(--teal); border-color:var(--teal-line); background:var(--teal-bg);}
+.t-off{color:var(--blue); border-color:var(--blue-line); background:var(--blue-bg);}
+.t-ind{color:var(--amber); border-color:var(--amber-line); background:var(--amber-bg);}
+.t-inf{color:var(--purple); border-color:var(--purple-line); background:var(--purple-bg);}
+.t-chk{color:var(--red); border-color:var(--red-line); background:var(--red-bg);}
+
+.num{font-variant-numeric:tabular-nums;}
+.hl{background:linear-gradient(transparent 62%, rgba(55,138,221,.22) 62%); padding:0 2px;}
+
+footer{margin-top:64px; padding-top:24px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text3);}
+footer p{margin:0 0 8px;}
+
+@media (max-width:640px){
+  .wrap{padding:36px 18px 64px;}
+  h1{font-size:23px;}
+  table{font-size:12.5px;}
+  th,td{padding:7px 8px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Deep dive 10 · 中英雙語一手來源 · 2026-12-01</div>
+  <h1>開源的是烤箱，不是配方</h1>
+  <p class="sub">DeepSeek 把昇騰 950DT 的生產推理碼公開了。準確的說法不是「國產芯片追上了」，而是「國產算力第一次算得出賬」——而那筆賬的算法，比標題複雜得多。</p>
+</header>
+
+<h2>一、先把事件釘準：這是三級跳的第三級，不是一個新項目</h2>
+
+<p>你的說法需要一處修正，而這處修正決定了整件事的性質。<strong>DeepInfer 這個框架不是今天開源的</strong>——它在 2026 年 10 月 20 日就已經以 Apache 2.0 協議整體開源，GitHub 上的 <code>initial commit</code> 至今仍標著那一天。今天（12 月 1 日 20:22）開源的，是<strong>它在華為昇騰平台上的生產級推理代碼</strong>，連同一份真實線上運行的賬單。<span class="tag t-ok">已印證</span></p>
+
+<p>倉庫首頁與提交記錄把時間線寫得很清楚：</p>
+
+<table>
+  <thead><tr><th>時間</th><th>動作</th><th>分量</th></tr></thead>
+  <tbody>
+    <tr><td>2026-09-30</td><td>開源昇騰基礎組件：DeepGEMM、FlashMLA、DeepEP、DeepSelect、TileKernels，並讓 TileLang 適配昇騰 950</td><td>把算子層搬過去</td></tr>
+    <tr><td>2026-10-20</td><td>DeepInfer 框架整體開源（Apache 2.0，自述最初基於 vLLM，借鑑 SGLang 與 TensorRT-LLM）</td><td>把引擎交出來</td></tr>
+    <tr><td>2026-11-26</td><td>FlashMLA 昇騰算子更新：Prefill 425 TFLOPS、Decode 372 TFLOPS；同時<strong>移除 Hopper 支援</strong>與 V3/V3.2/V4.0 相容</td><td>把單卡榨到極限</td></tr>
+    <tr><td>2026-12-01</td><td>開源昇騰生產路徑 + 公布兩小時線上運營數據</td><td>把賬本攤開</td></tr>
+  </tbody>
+</table>
+
+<p>所以準確的句子是：<strong>「DeepSeek 今天把已經在生產環境跑著的昇騰推理碼交了出來」</strong>，而不是「今天開源了一個新項目」。差別在於——前者是「驗證」，後者是「承諾」。這一次是前者。</p>
+
+<div class="callout blue">
+  <div class="ct">版本事實</div>
+  <p>倉庫：<code>github.com/deepseek-ai/DeepInfer</code>｜許可：<strong>Apache 2.0</strong>（框架）／<strong>MIT</strong>（模型權重）｜截至檢索：<strong>26.6k stars、3.3k forks、僅 7 個 commit</strong>｜環境：Linux、GCC ≥13、Python 3.12、CUDA ≥13.2（NVIDIA）或 <strong>CANN 9.3</strong>（昇騰）｜目前只支援一個模型：<code>DeepSeek-V4.1-Flash-1017</code>（Hugging Face 模型卡：<strong>763B 總參數、1M 上下文、MIT</strong>）。<span class="tag t-ok">已印證</span></p>
+</div>
+
+<p>那個「僅 7 個 commit」值得停一秒。它不是六週的正常開發歷史，而是一次<strong>壓平後的快照匯入</strong>。意思是：你能拿到結果，看不到他們怎麼走到那裡；也很難從提交歷史去理解哪些設計是被什麼問題逼出來的。這對「開源」的成色有影響，後面第五節會接著說。</p>
+
+<h2>二、官方那張表，完整還原</h2>
+
+<p>多數報導只引了「277ms、138 tokens/s、118 元」三個數字。但原始公告附了一整張對照表，而<strong>真正有信息量的是表格的其餘部分</strong>。以下是官方口徑的完整還原：<span class="tag t-off">官方口徑</span></p>
+
+<table>
+  <thead><tr><th>階段</th><th>指標</th><th>昇騰 950DT-PC16 UBL128</th><th>「某競品」</th><th>比值</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="2">Prefill</td><td>每卡滿載吞吐（不含緩存命中）</td><td class="num">26.03K tps</td><td class="num">77.74K tps</td><td class="num"><strong>33.5%</strong></td></tr>
+    <tr><td>每卡滿載吞吐（含緩存命中）</td><td class="num">929.6K tps</td><td class="num">2.776M tps</td><td class="num">33.5%</td></tr>
+    <tr><td>—</td><td>平均輸入緩存命中率</td><td class="num"><strong>97.20%</strong></td><td>未披露</td><td>—</td></tr>
+    <tr><td rowspan="3">Prefill</td><td>首字時延 TTFT · P50</td><td class="num">277 ms</td><td class="num">205 ms</td><td class="num"><strong>135%</strong></td></tr>
+    <tr><td>首字時延 TTFT · P90</td><td class="num">459 ms</td><td class="num">380 ms</td><td class="num">121%</td></tr>
+    <tr><td>平均輸入長度</td><td class="num">98.44K tokens</td><td>同口徑</td><td>—</td></tr>
+    <tr><td rowspan="2">Decode</td><td>每卡吞吐</td><td class="num">7.409K tps</td><td class="num">17.84K tps</td><td class="num"><strong>41.5%</strong></td></tr>
+    <tr><td>單流輸出速度</td><td class="num">137.9 tokens/s</td><td class="num">238.9 tokens/s</td><td class="num">57.7%</td></tr>
+    <tr><td>緩存</td><td>KV cache 不活躍後保存</td><td class="num">&gt; 72 小時</td><td>未披露</td><td>—</td></tr>
+    <tr><td rowspan="2">收入</td><td>每卡每小時收入（閒時價）</td><td class="num">$17.6（¥117.9）</td><td class="num">$47.5（¥318.1）</td><td class="num"><strong>37.1%</strong></td></tr>
+    <tr><td>Prefill : Decode 卡數比</td><td class="num"><strong>1.24 : 1</strong></td><td class="num"><strong>1 : 1</strong></td><td>—</td></tr>
+  </tbody>
+</table>
+
+<p>腳註三條，缺一不可：觀測窗口是<strong>北京時間 2026-12-01 16:00–18:00，只有兩小時</strong>；收入按<strong>閒時價</strong>折算（緩存命中 ¥0.02/M、未命中 ¥1/M、輸出 ¥4/M，匯率 6.7），且 <strong>Prefill 按 80% 負載</strong>計算；「某競品」官方<strong>從頭到尾沒有具名</strong>。</p>
+
+<h2>三、四個口徑陷阱，比數字本身更重要</h2>
+
+<p>這已經是這個專案第六次撞上同一種病：<strong>同一個數字，換個分母就是另一個故事</strong>。這次一次來了四個。</p>
+
+<h3>陷阱一：P:D 比不同，「每卡」不能橫著讀</h3>
+<p>昇騰用 <strong>1.24 張 Prefill 卡配 1 張 Decode 卡</strong>，競品是 1:1。換算下來，昇騰的算力裡只有 44.6% 壓在 Decode 上，競品是 50%。而 Decode 才是產出 token、產生收入的那一頭。<strong>所以「每卡收入」這個單位，對昇騰是偏低的。</strong>粗略校正回 1:1 後，Decode 每卡吞吐約從 41.5% 升到 46% 上下，收入從 37% 升到 41% 上下。<span class="tag t-inf">推導</span></p>
+<p>但這個校正只能「註明」，不能「洗白」——因為 1.24:1 這個比例本身，就是硬體在 Prefill 端偏弱的工程結果。你多派了卡，才換到那個時延。</p>
+
+<h3>陷阱二：118 元是「折算」，不是「實收」</h3>
+<p>官方原話是「折合每卡每小時收入」。它的算法是：<strong>每卡吞吐 × 閒時 token 單價</strong>。這是一個單位經濟模型，不是財務報表上的收入。它假設你所有 token 都賣得掉、都按閒時價賣掉、且 Prefill 跑到 80% 負載。<span class="tag t-off">官方口徑</span></p>
+
+<h3>陷阱三：兩小時、單機型、單模型</h3>
+<p>98.44K 平均輸入、97.2% 緩存命中——這是<strong>特定負載形狀</strong>下的最優表現。換成短對話、低緩存命中、或是非 V4.1-Flash 的模型，這張表全部要重畫。原文自己也沒有聲稱這是常態。</p>
+
+<h3>陷阱四：「生產級」說的是引擎，不是服務</h3>
+<p>README 寫得相當坦白，這點值得肯定。它明確列出<strong>一個完整推理服務需要、但本次不包含</strong>的三件東西：<span class="tag t-ok">已印證</span></p>
+<ul>
+  <li><strong>KV cache 系統</strong>（DeepSeek 內部靠約 100 PiB 規模的 3FS 集群做長週期緩存留存）</li>
+  <li><strong>VE / Prefill / Decode 分離部署</strong>（引擎功能大多已實現，分離編排本身未提供）</li>
+  <li><strong>跨數據並行副本的 Prefill 與 Decode 負載均衡</strong></li>
+</ul>
+<p>換句話說：<strong>開源的是引擎，不是服務層。而省錢的地方，恰恰在服務層。</strong>你能離線跑通模型執行路徑；但要接真實流量，還得自己決定請求送給哪個副本、狀態怎麼在階段之間交接、緩存怎麼跨機持久化。</p>
+
+<div class="callout amber">
+  <div class="ct">一句話</div>
+  <p>可復現的是<strong>引擎</strong>，不可復現的是<strong>運營</strong>。這也是為什麼英文技術社群有一句很傳神的評論：<em>「他們交出的是烤箱，不是配方。那套把 GPU 變成每小時 38 美元的配方，還在杭州。」</em><span class="tag t-ind">間接轉述</span></p>
+</div>
+
+<h2>四、芯片差三倍，服務只差三成五——這才是真正的新聞</h2>
+
+<p>把表裡的比值排在一起，會看到一個很奇怪的形狀：</p>
+
+<ul>
+  <li>Prefill 每卡吞吐：<strong>33.5%</strong></li>
+  <li>Decode 每卡吞吐：<strong>41.5%</strong></li>
+  <li>單流輸出速度：<strong>57.7%</strong></li>
+  <li>首字時延：<strong>135%</strong>（只慢了 35%）</li>
+  <li>每卡收入：<strong>37.1%</strong></li>
+</ul>
+
+<p>單卡算力差了三倍，但用戶體感只差三成五。這個落差不是魔法，是三個工程手段疊出來的：</p>
+
+<ol>
+  <li><strong>多派卡。</strong>1.24:1 的 P:D 比，本質上是「用更多的 Prefill 卡去換時延」。</li>
+  <li><strong>高緩存命中。</strong>97.2% 的輸入 token 直接命中緩存，不必重算——這把 Prefill 這個最吃算力的環節，大部分變成了「查表 + 搬運」。</li>
+  <li><strong>調度與互連。</strong>UBL128 的 128 卡單層 Scale-up 域，加上異步調度把 CPU 批次調度與設備執行重疊。</li>
+</ol>
+
+<p>還有一個很少被提及、但我認為最值得看的指標——<strong>尾延遲</strong>。昇騰的 P90/P50 是 <strong>1.66</strong>（459/277），競品是 <strong>1.85</strong>（380/205）。<strong>長尾抖動反而更小。</strong>用 Decode 吞吐除以單流速度反推並發流數：昇騰約 <strong>53.7 路</strong>，競品約 <strong>74.7 路</strong>，差距只有 1.39 倍。<span class="tag t-inf">推導</span></p>
+
+<div class="verdict">
+  <h4>所以「全球第一梯隊」這句話，對在哪、不對在哪</h4>
+  <p><strong>對的部分：</strong>作為一個「對外服務」的系統，277ms 首字、138 tokens/s、P90/P50 1.66——這確實是可用的、甚至是體面的水準。它證明的是<strong>系統工程能力</strong>。</p>
+  <p><strong>不對的部分：</strong>它不是「單卡追上了」。同一份官方基準裡，Prefill 用 <strong>8 張昇騰</strong>對 <strong>4 張 SM100</strong>；稀疏注意力算子的絕對值，B200 是 Prefill 1350 / Decode 1024 TFLOPS，昇騰 950 是 425 / 372，差 <strong>3.2 倍與 2.8 倍</strong>。</p>
+  <p><strong>準確的句子：</strong>晶片差三倍，服務差三成五——<strong>軟體與系統把硬體的差距，吃掉了大部分，但沒有吃掉全部。</strong>而代價，藏在下一節那個數字裡。</p>
+</div>
+
+<h2>五、118 元的真相：它幾乎正好等於這張卡的月租</h2>
+
+<p>這是整份報告裡我認為最值得你記住的一段，因為它把「經濟性驗證」這句話拆開了。</p>
+
+<p>先把 118 元放大看：<strong>¥117.9 × 8,760 小時 ≈ 每卡每年 103 萬元</strong>。聽起來是一門好生意。但同一個口徑下，業內流傳的算力測算材料給出另一個數字：<strong>昇騰 950DT 裸金屬月租約 8.43 萬元</strong>，折合每卡每小時 <strong>¥117.1</strong>。<span class="tag t-ind">間接・未經官方證實</span></p>
+
+<div class="callout red">
+  <div class="ct">兩個數字並排</div>
+  <p><strong>每卡每小時收入 ¥117.9　vs　每卡每小時租金 ¥117.1</strong></p>
+  <p>差 <strong>0.7%</strong>。</p>
+  <p>這意味著：<strong>如果你是按市價租卡來做這門生意，在閒時定價下，毛利幾乎為零。</strong>錢不是被效率賺走的，是被「資產」賺走的——只有當你自己買卡、按五年折舊攤提，這 118 元才變成利潤。</p>
+</div>
+
+<p>這也順帶解釋了一件看似無關的事：<strong>為什麼 DeepSeek 要自建 1GW 的烏蘭察布智算中心，而不是繼續租算力。</strong>因為在這條成本結構裡，租的人賺不到錢，擁有資產的人才能賺到錢。彭博社 9 月報導的 16 萬顆 950DT、約 25.6 億美元採購，本質上是一次「從租戶變成業主」的動作。<span class="tag t-ind">間接・彭博社，雙方未確認</span></p>
+
+<p>那競品呢？¥318.1/卡時，對比 H200 裸金屬月租約 13 萬元（折 ¥180.6/卡時），覆蓋倍數約 <strong>1.76 倍</strong>。同樣是租，競品的租金生意明顯更厚。差距不在晶片，在<strong>定價權</strong>——而中國市場上 H200 的價格，本身就被管制溢價扭曲了。</p>
+
+<p>再做一個 sanity check，確認問題不在電費：Atlas 950 一個機櫃約 100kW、裝 64 張 950DT，折合每卡 <strong>1.56kW</strong>；按 ¥0.6/度算，每小時電費約 <strong>¥0.94</strong>，只佔 118 元的 <strong>0.8%</strong>。<span class="tag t-inf">推導</span>所以制約這門生意的，從來不是電，是<strong>資本開支與利用率</strong>。</p>
+
+<h2>六、CUDA 的護城河，被拆成了三層</h2>
+
+<p>多數評論把這件事說成「開源打敗封閉」。這個說法太粗。更準確的畫面是：CUDA 的壁壘不是一堵牆，是三層疊起來的樓梯，而 DeepSeek 一層一層在拆。</p>
+
+<table>
+  <thead><tr><th>層</th><th>CUDA 的對應物</th><th>DeepSeek 交出的東西</th><th>狀態</th></tr></thead>
+  <tbody>
+    <tr><td><strong>算子層</strong></td><td>cuBLAS、cuDNN、FlashAttention</td><td>DeepGEMM-Ascend、FlashMLA、DeepEP-Ascend、DeepSelect、TileKernels</td><td>已達硬體峰值 98.3%–99.8%（自家分母）<span class="tag t-ok">已印證</span></td></tr>
+    <tr><td><strong>編譯層</strong></td><td>NVCC、PTX</td><td>TileLang 適配昇騰；對接 Ascend C 與 PTO ISA</td><td>可用，但版本矩陣未公開<span class="tag t-ind">間接</span></td></tr>
+    <tr><td><strong>框架層</strong></td><td>TensorRT-LLM、vLLM</td><td>DeepInfer（同一套代碼，切 <code>DEEPINFER_ACCELERATOR=ascend</code>）</td><td>開源，Apache 2.0<span class="tag t-ok">已印證</span></td></tr>
+  </tbody>
+</table>
+
+<p>最有殺傷力的設計是那個環境變數：<strong>同一套代碼，改一個變數就從 NVIDIA 切到昇騰。</strong>這在軟體工程層面，直接把「CUDA 鎖定」從「你得重寫」降級成「你得重編譯」。這比任何跑分都更接近「生態」的本質。</p>
+
+<p>但這裡必須同時說清代價，否則就是替廠商寫稿：<strong>它用「斬尾」換來了「對齊」。</strong>11 月 26 日那次更新，直接<strong>移除 Hopper（H100/H200）支援</strong>，同時不相容 V3/V3.2/V4.0 的舊 KV cache 格式。官方維護範圍只有 <strong>SM100 與昇騰 950</strong> 兩代新卡；存量巨大的 910B/910C 移植，至今還停留在社群 RFC #143 與 #152 的討論階段。<span class="tag t-ok">已印證</span></p>
+
+<p>這是一個很清楚的戰略判斷：<strong>放棄相容性，換取在兩個目標平台上的極致優化。</strong>它讓「雙平台對等」這句話變得更真，但也讓「開源普惠」這句話變得更窄——手上是 H100 的團隊，拿不到好處。</p>
+
+<h2>七、一盆必要的冷水：軟體紅利已經見頂</h2>
+
+<p>如果只看「98.5% 硬體峰值」這個數字，很容易興奮。但把它放回時間軸，故事就變了：</p>
+
+<table>
+  <thead><tr><th>時間</th><th>Prefill</th><th>Decode</th></tr></thead>
+  <tbody>
+    <tr><td>2026-09-30（首版）</td><td class="num">410 TFLOPS（95% 峰值）</td><td class="num">360 TFLOPS（83% 峰值）</td></tr>
+    <tr><td>2026-11-26（兩個月後）</td><td class="num">425 TFLOPS（<strong>98.5%</strong>）</td><td class="num">372 TFLOPS（<strong>86.1%</strong>）</td></tr>
+    <tr><td>增幅</td><td class="num">+3.7%</td><td class="num">+3.3%</td></tr>
+  </tbody>
+</table>
+
+<p>兩個月，只擠出 3% 到 4%。而 Prefill 距離硬體天花板只剩 1.5 個百分點。<strong>這說明單卡上的軟體空間，基本挖完了。</strong><span class="tag t-ok">已印證・官方提交 fd9baddd</span></p>
+
+<p>Decode 卡在 86.1% 而不是 98%，原因也很具體，而且是硬體性質的：KV cache 存的是 FP8/FP4，要<strong>先反量化成 BF16</strong> 才能送進 CUBE Core，而反量化的速度跟不上計算；加上 MTE2 隊列深度只有 16、FixPipe 搬運帶寬 128 字節/週期、icache 只有 32K/16K/8K。這些不是「再調一版」能解決的，是架構層面的限制。</p>
+
+<div class="callout purple">
+  <div class="ct">這一節的結論，會改變你對整件事的期待</div>
+  <p>這次開源的價值，<strong>不在於讓 950 變快</strong>——它已經快摸到自己的天花板了。它的價值在於<strong>把「怎麼跑到天花板」這件事，從 DeepSeek 一家的 know-how，變成全行業可複製的預設值</strong>。前者是性能，後者是生態。而性能這條路，接下來只能靠晶片換代（960）與產能。</p>
+</div>
+
+<h2>八、對華為：從「政策採購」到「經濟性替代」，但瓶頸已經換位置</h2>
+
+<p>過去市場對昇騰最大的質疑，不是「能不能跑」，而是<strong>「跑得起，但划不划得來」</strong>。這次公告第一次給了一個可以算的答案：一張卡、一小時、多少錢。哪怕這個數字只在特定負載下成立，它也把討論從「民族敘事」拉到了「單位經濟」。</p>
+
+<p>但華為自己的表態，比任何協力廠商分析都更值得注意。徐直軍的說法是：</p>
+
+<div class="callout">
+  <div class="ct">華為輪值董事長 徐直軍</div>
+  <p>「基於 950DT 的超節點目前還在測試中，規模供貨應該在今年年底或明年初。」</p>
+  <p>「未來關鍵可能不在於我們推動的力度有多大，而在於<strong>我們的供貨能力有多大</strong>。」</p>
+  <p>「現在<strong>能產多少就供多少</strong>。」<span class="tag t-ind">間接・媒體轉述</span></p>
+</div>
+
+<p>這三句話合起來，是一個很誠實的自我定位：<strong>需求不是問題，供給才是。</strong>而供給的瓶頸不在軟體，在晶圓與 HBM——也就是我前九輪追蹤的那五道閘門。</p>
+
+<p>所以這次開源對華為的真正作用，不是「創造需求」，而是<strong>為 2027–2028 年的產能落地，預先把需求端的軟體摩擦抹平</strong>。彭博社報導的 16 萬顆訂單，履約期至少 18 個月，資料中心要到 2027 年底至 2028 年初才逐步投產。<span class="tag t-ind">間接</span>今天把代碼開出來，是為了那時候有人會用。</p>
+
+<div class="callout amber">
+  <div class="ct">一個必須標註的立場問題</div>
+  <p>DeepSeek 不是中立協力廠商。它手上有 16 萬顆的採購計劃，有與華為共同定義超節點的深度合作，The Information 還報導華為工程師長期駐在 DeepSeek 辦公室、把模型需求寫進下一代芯片。<span class="tag t-ind">間接</span></p>
+  <p>所以這份數據的準確身份是：<strong>「客戶驗證」，不是「獨立驗證」。</strong>它比廠商自測可信得多——因為客戶沒有動機替廠商吹牛，吹牛會害自己的採購決策。但它仍然不是第三方實驗室。</p>
+</div>
+
+<h2>九、對 DeepSeek：為什麼要把最值錢的東西送出去</h2>
+
+<p>「開源是為了技術普惠」是官方說法，但它不是全部原因。把幾件事排在一起看，動機會清楚得多：</p>
+
+<ol>
+  <li><strong>鎖定算力優先級。</strong>16 萬顆晶片、18 個月履約、產能有限——在這種賣方市場裡，<strong>「我幫你把生態做起來」是最強的談判籌碼</strong>。</li>
+  <li><strong>換取共同設計權。</strong>The Information 報導，DeepSeek 對模型怎麼算、資料怎麼在處理器間搬運的要求，被寫進明年及以後的昇騰芯片。這是「芯片照著模型改」，比單純採購值錢得多。</li>
+  <li><strong>把適配成本外部化。</strong>它自己調一次，全行業受益；但反過來，全行業踩過的坑也會回流成 issue 與 PR，它自己同樣受益。</li>
+  <li><strong>招聘與敘事。</strong>公告同日，DeepSeek 官網掛出「Agent 數據策略工程師（芯片/安全/遊戲/具身）」等職位，往具身智能走。<span class="tag t-ok">已印證</span></li>
+</ol>
+
+<p>但它<strong>沒有把全部東西送出去</strong>。KV cache 系統、EPD 分離編排、跨副本負載均衡——這三樣恰好是「大規模服務真正省錢的地方」，全部留在內部。加上只有 7 個 commit 的快照式匯入，你能看到結果，看不到路徑。</p>
+
+<p>所以最準確的定性是：<strong>它開源了「怎麼把模型跑滿」，保留了「怎麼把機房跑賺」。</strong>前者是工程，後者是生意。</p>
+
+<h2>十、對 NVIDIA：不是效能威脅，是定價權與折舊曲線的威脅</h2>
+
+<p>先說清楚不成立的判斷：<strong>這不是「昇騰要取代 Blackwell」。</strong>單卡差 2.5–3 倍是官方自己數據算出來的，而且短期內不會變。全球市場上，生態、模型多樣性、產能，沒有一項支持這個結論。</p>
+
+<p>真正被威脅的是兩件事：</p>
+
+<h3>一、中國市場的「合規卡替代」邏輯，成立了</h3>
+<p>把口徑對齊到稠密 BF16 理論峰值：昇騰 950DT 約 <strong>432 TFLOPS</strong>，H20 約 <strong>148 TFLOPS</strong>，差 <strong>2.9 倍</strong>。而 H20 在長輸入 Prefill 上本來就吃虧——螞蟻團隊在 8 卡 H20-3e 上部署同款 V4.1-Flash，基線平均 TTFT 高達 <strong>12.04 秒</strong>，七輪優化後才降到 1.89 秒。<span class="tag t-ind">間接・公開記錄</span></p>
+<p>在「必須合規、只能買 H20」這個約束下，2.9 倍的算力差距，加上這次證明的軟體可用性，替代邏輯就不再是政策口號，而是採購數學。</p>
+
+<h3>二、折舊曲線開始有壓力</h3>
+<p>同一天，NVIDIA 宣布與台積電、富士康、緯創等在美國生產最高 5,000 億美元的 AI 基礎設施。<span class="tag t-ok">已印證</span>但另一條線更值得注意：據財聯社，NVIDIA 部分最先進伺服器晶片的多年期合約租賃價，<strong>幾週內跌了 30%–40%</strong>。<span class="tag t-ind">間接</span></p>
+<p>把兩條線放在一起看：<strong>供給在擴張、租價在鬆動、而中國這個最大的增量市場正在長出一條可用的替代路徑。</strong>對 NVIDIA 來說，這不是「效能被追上」，而是「稀缺性溢價被侵蝕」——後者對估值的殺傷力更直接。</p>
+
+<h2>十一、對中國 AI 產業：推理側閉環了，訓練側還沒</h2>
+
+<p>這件事最容易被人過度延伸成「國產算力全面替代」。必須切開看：</p>
+
+<table>
+  <thead><tr><th>環節</th><th>狀態</th><th>證據</th></tr></thead>
+  <tbody>
+    <tr><td><strong>推理</strong>（已跑通）</td><td>商業閉環成立</td><td>兩小時真實流量、277ms、¥117.9/卡時、有正向單位經濟<span class="tag t-ok">已印證</span></td></tr>
+    <tr><td><strong>後訓練</strong>（已跑通）</td><td>工程可行</td><td>深圳河套學院團隊用 1,000+ 顆昇騰 910C 完成 1.6 萬億參數 V4-Pro 全參數後訓練<span class="tag t-ind">間接</span></td></tr>
+    <tr><td><strong>預訓練</strong>（未證）</td><td>只有傳聞</td><td>The Information：DeepSeek 計劃最早年底在 950DT 上嘗試從頭訓練；科創板日報：V5 擬基於昇騰預訓練<span class="tag t-chk">待核</span></td></tr>
+  </tbody>
+</table>
+
+<p>這個區分很重要，因為<strong>推理只要算子跑通單向前向；預訓練要前反向、要跨卡 AllReduce/AllToAll、要數值穩定、要在幾千卡規模上把梯度對齊</strong>。缺一個算子，整條流水線就卡住。今天這份成就不覆蓋訓練。</p>
+
+<p>更值得注意的是一個<strong>新的產業分工</strong>正在形成：<strong>模型廠開始承擔芯片廠的「軟體部門」職能。</strong>DeepSeek 寫算子、寫通信庫、寫推理框架；華為提供 Ascend C、PTO ISA、UBL128 組網。過去是「芯片定義軟體」，現在是「模型需求回頭定義芯片」。這個變化的意義，比任何單次開源都大。</p>
+
+<h2>十二、接回韜定律：這是第六道閘門</h2>
+
+<p>我前九輪追的五道閘門——混合鍵合設備、ABF 膜、玻璃基板、國產 HBM、三維 EDA——全部在回答同一個問題：<strong>能不能造出來。</strong>而今天這件事，補上的是第六道，回答另一個問題：<strong>造出來，能不能賣出去。</strong></p>
+
+<p>這兩件事在同一條鏈上，而且用的是同一套邏輯：</p>
+
+<ul>
+  <li><strong>韜定律</strong>說：性能可以由系統級創新提升，不必只靠製程微縮，核心變數是 <strong>τ（延遲）</strong>。</li>
+  <li><strong>DeepInfer 在昇騰上做的事</strong>：融合算子減少 kernel 啟動、異步調度重疊 CPU 與設備、EPLB 重新分配專家、KV cache 用 hugepage 分配、緩存命中率 97.2%。<strong>全部是在壓縮「搬運與等待」的時間。</strong></li>
+</ul>
+
+<p>而硬體端也對得上：950DT 用自研 <strong>HiZQ 2.0</strong>（144GB、4TB/s）、<strong>靈衢 UB</strong>（2TB/s、UBL128 單層 128 卡）、以及 ISSCC 2027 那篇 <strong>4096-DQ、5 層晶圓對晶圓混合鍵合的定制 HBM</strong>。<span class="tag t-ok">已印證</span>這正是「系統級壓縮 τ」在 AI 算力上的具體形態。</p>
+
+<div class="callout teal">
+  <div class="ct">把兩個故事併成一句</div>
+  <p>麒麟 9050 Pro 證明的是：<strong>在手機這個最苛刻的功耗場景，用成熟製程 + 邏輯折疊，可以做到「能效贏、峰值不贏」。</strong></p>
+  <p>DeepInfer 證明的是：<strong>在 AI 推理這個最吃規模的場景，用自研互連 + 軟體優化，可以做到「單卡差三倍、服務差三成五、賬算得過來」。</strong></p>
+  <p>同一個方法論，換了兩個戰場。而兩者的共同弱點也一樣：<strong>都依賴那五道製造閘門。</strong></p>
+</div>
+
+<h2>十三、六個必須說的反駁</h2>
+
+<p>這一節是給這份報告自己踩剎車的。如果我只寫上面那些，它會變成一偏公關稿。</p>
+
+<ol>
+  <li><strong>樣本只有兩小時。</strong>16:00–18:00，單一機型、單一模型、單一負載形狀。沒有長穩測試、沒有故障率、沒有跨日波動。這是一份「快照」，不是「基準」。</li>
+  <li><strong>競品從頭到尾沒具名。</strong>海內外社群普遍推測是 B200/B300，但官方沒說。沒有型號、沒有卡數、沒有總成本，任何「差距幾倍」的結論都只能停在「據此表推算」。</li>
+  <li><strong>P:D 比不同，每卡數字不可直比。</strong>這一點官方自己在腳註寫了，但多數轉述都漏了。</li>
+  <li><strong>沒有第三方復現。</strong>截至今天，沒有任何獨立實驗室跑出 277ms / 138 tokens/s。它是自測，且測試方是利益相關方。</li>
+  <li><strong>連「跑起來」都還有坑。</strong>GitHub Discussion #308 裡，一家拿到 8 卡 950DT（dav-3510）真機的第三方實驗室回報：openEuler + CANN 9.2.1 下執行 <code>./build.sh</code>，編譯 DeepSelect 的 <code>kernel.asc</code> 直接報錯，原因是昇騰畢昇編譯器（基於 clang 15.0.5）與 CANN 頭文件拉入的 GCC 12 libstdc++ 衝突；升到 CANN 9.3.0-beta 依然復現，而倉庫文檔<strong>沒有列出經過驗證的 CANN／畢昇／HDK 版本矩陣</strong>。<span class="tag t-ok">已印證</span></li>
+  <li><strong>7 個 commit 的快照，不是可協作的歷史。</strong>你看不到設計取捨的過程，也很難判斷哪些模組是「真開源」、哪些是「放進來能編譯」。</li>
+</ol>
+
+<div class="callout red">
+  <div class="ct">最重要的一條</div>
+  <p><strong>118 元/卡時 ≈ 117 元/卡時的租金。</strong>這是我在整份材料裡找到最反直覺、也最容易被忽略的數字。它意味著：這份「經濟性驗證」證明的不是「這門生意很賺」，而是「<strong>擁有資產的人才能賺</strong>」。對沒有自建機房、只能租卡的二三線團隊，這張表可能一點都不適用。</p>
+</div>
+
+<h2>十四、接下來該盯什麼（可驗證）</h2>
+
+<table>
+  <thead><tr><th>#</th><th>觀察點</th><th>時間</th><th>判別標準</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>950DT 規模供貨</td><td>2027 Q1</td><td>徐直軍口徑「年底或明年初」是否兌現；超節點是否從測試轉商用交付</td></tr>
+    <tr><td>2</td><td>V5 是否真的在昇騰上預訓練</td><td>2027 上半年</td><td>有沒有官方或論文級證據；「嘗試」與「完成」要分開</td></tr>
+    <tr><td>3</td><td>第三方復現 277ms / 138 tps</td><td>持續</td><td>非 DeepSeek、非華為的團隊，在自有機器上跑出同數量級</td></tr>
+    <tr><td>4</td><td>非 DeepSeek 模型登上 DeepInfer</td><td>2027</td><td>官方說「未來模型會進同一倉庫」；看是否兌現，以及是否仍是雙平台對等</td></tr>
+    <tr><td>5</td><td>非華為系客戶採用</td><td>2027</td><td>字節、阿里、騰訊等是否公開在昇騰上跑生產推理，而非只做適配測試</td></tr>
+    <tr><td>6</td><td>CANN 版本矩陣與 910B 移植</td><td>2027 H1</td><td>RFC #143/#152 是否落地；build 失敗問題是否在文檔層解決</td></tr>
+    <tr><td>7</td><td>國產 HBM 良率</td><td>2027</td><td>長鑫 HBM3E 能否從 20–30% 爬到 50% 以上；這是 950DT 產能的真正上限</td></tr>
+  </tbody>
+</table>
+
+<h2>十五、結論：三句話，一句提醒</h2>
+
+<div class="verdict">
+  <h4>定性</h4>
+  <p><strong>一、這不是「國產芯片追上了」，是「國產算力算得出賬了」。</strong>單卡仍差 2.5–3 倍，這個事實官方自己寫在表裡；但服務層只差 35%，且單位經濟為正。這兩件事同時成立，才是完整圖像。</p>
+  <p><strong>二、真正的突破在軟體，而軟體紅利已經見頂。</strong>三個月三級跳（算子 → 框架 → 生產碼）確實罕見；但兩個月只擠出 3–4%，Prefill 已達 98.5% 峰值。下一個增量只能來自晶片與產能，不會來自再開源一版代碼。</p>
+  <p><strong>三、開源的是烤箱，不是配方。</strong>KV cache、EPD、負載均衡全部留在內部；7 個 commit 的快照也不給你路徑。這不是批評——這是合理的商業選擇——但把它讀成「生產級全棧開源」就過頭了。</p>
+</div>
+
+<p>最後一句提醒，是給「希望」這個詞的。<strong>這件事證明的不是「我們贏了」，而是「這條路徑的經濟學成立了」。</strong>而經濟學成立，恰恰是最難的一關——因為它要求同時滿足四個條件：晶片能造出來、軟體能跑滿、服務能賣掉、成本能覆蓋。今天只證明了第二與第三。</p>
+
+<p>第一與第四，仍然卡在那五道閘門上。而第五道（三維 EDA）與這第六道（AI 軟體棧）的關係，會是下一個值得追的問題：<strong>當模型廠開始替芯片廠寫軟體，EDA 還是那個不可替代的瓶頸嗎？</strong></p>
+
+<footer>
+  <p><b>資料截止</b>　2026-12-01 23:15（GMT+8）。原始倉庫與公告為第一手；財經媒體轉述標為間接；推算標為推導。</p>
+  <p><b>主要一手來源</b>　GitHub <code>deepseek-ai/DeepInfer</code>（README、LICENSE、commit 7008148、Discussion #308）；Hugging Face 模型卡 <code>DeepSeek-V4.1-Flash-1017</code>；DeepSeek 微信公眾號公告（2026-12-01 20:22）；FlashMLA commit <code>fd9baddd</code>（2026-11-26）；華為昇騰社區 Atlas 950 SuperPoD 規格頁。</p>
+  <p><b>邊界</b>　本報告為技術與產業分析，不構成投資建議。所有廠商自報數字均未經第三方獨立復現；「某競品」身份未經官方確認。</p>
+</footer>
+
+</div>
+</body>
+</html>
